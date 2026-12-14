@@ -1,0 +1,13 @@
+Subject — Help test Canopy on Android
+
+We’re testing a single-player jungle rescue game. If you’re an adult tester or parent, please use the Google account on the invitation list and join here.
+
+[PLAY CLOSED-TEST OPT-IN LINK]
+
+Choose the option to become a tester, then install the game through Google Play. If you installed an earlier APK directly, export your save in Pause before removing it. Uninstalling clears the local save.
+
+Please stay opted in throughout the test. Try a few short sessions on different days. Can you find the recorder, make a shelter, steer the bike and return to your saved progress? Try one session in airplane mode. If a child tries it, supervise play and send the feedback yourself.
+
+Please report the Android version, phone model, chapter, what you tried and what happened to [FEEDBACK ADDRESS]. Leave out children’s names, photos, voices, account details and other personal information.
+
+Thank you for helping us make the controls and story clearer.

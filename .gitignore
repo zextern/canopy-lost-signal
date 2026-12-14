@@ -1,0 +1,32 @@
+# Local credentials, signing material and private exports
+*.jks
+*.p12
+*.pfx
+*.keystore
+*.pem
+*.key
+*.env
+.env.*
+*password*
+/android/private/
+**/local.properties
+
+# Generated packages, build dependencies and caches
+*.apk
+*.apks
+*.aab
+*.idsig
+*.zip
+*.jar
+*.py[cod]
+__pycache__/
+node_modules/
+.gradle/
+.idea/
+/Play/SHA256.txt
+/Play/canopy-privacy.html
+/Play/testers*
+
+# This directory also contains independent local utilities.
+/gitdaily.py
+/test_gitdaily.py

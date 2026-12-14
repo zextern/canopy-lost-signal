@@ -1,0 +1,34 @@
+APP NAME
+Canopy — Lost Signal
+
+SHORT DESCRIPTION
+Follow a missing pilot’s trail, ride a jungle bike and signal for rescue.
+
+FULL DESCRIPTION
+Three knocks come through the radio. A boy named Kit is waiting for his father’s reply. Then a storm brings Flight 612 down in the jungle.
+
+You’re Ren, a field recordist separated from your pilot, Mara. Start at the broken tail of the plane. Listen to the orange flight recorder, make shelter and follow the clues Mara left behind. Can you get the crew back together and send a signal across the valley?
+
+Explore on foot
+Follow the gold marker through the forest. Visit river crossings, caves and ruins. Find materials, make tools and keep an eye on food, water and stamina as day turns to night.
+
+Ride the ranger trail
+Take the red bike through the trees and over wooden bridges. The bike follows the bends. Steer to collect stars or ride straight to the next checkpoint. You can practice from the journal whenever you want.
+
+Piece together the rescue
+Read field notes, match luggage tags and solve radio puzzles across six chapters. Take a detour to help a grounded macaw or find the missing postbag. The journal keeps track of your next lead.
+
+Play offline in landscape. Drag on the left to move and swipe on the right to look around. Progress saves on this device. You can also export your save from the pause menu.
+
+Single player. No ads, purchases, chat or sign-in. The story and puzzles use written English. Includes a fictional plane accident, storms and survival challenges.
+
+GRAPHICS AND SUGGESTED ALT TEXT
+icon.png — A green leaf and gold sun over a dark canopy.
+feature.jpg — An orange and cream plane flies over the forest at sunrise.
+01-jungle.jpg — A gold marker leads to the orange flight recorder near the wreck.
+02-bike.jpg — The bike crosses a wooden bridge over a turquoise river.
+03-flight.jpg — Ren explains the rescue mission as Flight 612 crosses the valley.
+04-trail.jpg — A star hangs over the trail below a line of bright flags.
+
+REVIEWER WALKTHROUGH
+No login, payment, external account, location or test credential is needed. Play in landscape. Finish or skip the introduction, walk toward the orange case using the left half of the screen, swipe on the right to look, then tap Use. The book icon opens Journal. Choose Practice bike ride, hold Pedal and slide your left thumb sideways. Pause contains Privacy policy, Save game and Export save.

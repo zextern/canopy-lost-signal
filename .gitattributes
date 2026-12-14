@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+# The Android builder checks these files byte for byte.
+android/vendor/* -text

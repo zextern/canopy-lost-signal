@@ -1,0 +1,3025 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Canopy — Lost Signal</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #163e32; color: white; font: 15px "Segoe UI", system-ui, sans-serif; user-select: none; overflow: hidden }
+  canvas, #shade { position: fixed; inset: 0; width: 100%; height: 100% }
+  canvas { touch-action: none; cursor: grab; outline: none }
+  canvas:active { cursor: grabbing }
+  #shade { pointer-events: none; background: radial-gradient(ellipse at 50% 47%, transparent 54%, #031c2033 100%), linear-gradient(#031b202b, transparent 17%, transparent 80%, #00171340) }
+  header { position: fixed; inset: 24px 28px auto; display: flex; align-items: center; gap: 10px; pointer-events: none }
+  h1 { font-size: 26px; font-weight: 650; letter-spacing: -1px; margin: 0 auto 0 0; text-shadow: 0 1px 7px #062a2680 }
+  .logo { width: 36px; height: 38px; fill: #d6fe85; filter: drop-shadow(0 2px 4px #183c2655) }
+  button, #help { background: #0a211fc2; border: 1px solid #ffffff40; box-shadow: 0 3px 12px #03181522; color: white }
+  button { pointer-events: auto; border-radius: 50%; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; transition: background .15s }
+  button:hover { background: #234d3ded }
+  button:focus-visible { outline: 2px solid #d6fe85; outline-offset: 2px }
+  svg:not(.logo) { width: 21px; height: 21px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round }
+  [aria-pressed=false] .on, [aria-pressed=true] .off, [hidden] { display: none }
+  #dot { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 5px; height: 5px; border-radius: 50%; background: white; box-shadow: 0 0 3px #122d28; pointer-events: none }
+  :root { --lime:#d6fa8b; --gold:#ffda80; --panel:#10231fec; --muted:#bdcec4; --edge:#ffffff24 }
+  body { font-size:14px }
+  header { top:21px; inset-inline:24px; gap:9px }
+  h1 { margin:0 7px 0 0; font-size:24px }
+  .logo { width:32px }
+  button { width:auto; height:auto; padding:10px 14px; border-radius:11px; display:inline-flex; align-items:center; justify-content:center; gap:8px; font:600 14px inherit; font-family:inherit; font-weight:600 }
+  button:disabled { opacity:.52; cursor:auto }
+  header button { width:40px; height:40px; padding:0; border-radius:50% }
+  #clock { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; padding-left:15px; border-left:1px solid #fff6; margin-right:auto; text-shadow:0 1px 4px #000 }
+  #clock svg { color:var(--gold); width:18px }
+  #shade { background:linear-gradient(145deg,#0214139e,transparent 32%),linear-gradient(#04171148,transparent 26%,transparent 74%,#04140fcc),radial-gradient(ellipse,transparent 53%,#03171329) }
+  #night { position:fixed; inset:0; background:#041239; mix-blend-mode:multiply; pointer-events:none; opacity:0 }
+  #hud { position:fixed; inset:0; pointer-events:none }
+  #course,#toast,#prompt,#bearing,#status { position:absolute; left:50%; transform:translateX(-50%); text-align:center }
+  #course { top:23px; width:270px; overflow:hidden; height:46px; mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent); text-shadow:0 2px 3px #000; font-size:13px; font-weight:700 }
+  #course span { position:absolute; transform:translateX(-50%); top:0; white-space:nowrap }
+  #course span:after { content:""; display:block; width:1px; height:7px; margin:5px auto; background:white }
+  #course span:empty:after { margin-top:23px; height:4px; opacity:.6 }
+  #course:after { content:""; position:absolute; top:31px; left:calc(50% - 5px); border:5px solid transparent; border-bottom:7px solid var(--gold) }
+  #mission { position:absolute; top:98px; left:28px; width:min(315px,44%); text-shadow:0 1px 5px #021613,0 1px 13px #021613; line-height:1.45 }
+  .tag,small { color:var(--lime); font-weight:700; text-transform:uppercase; letter-spacing:1.6px; font-size:11px }
+  #mission .tag { color:var(--gold) }
+  #mission strong { display:block; font-size:21px; letter-spacing:-.45px; margin:3px 0 }
+  #goal { font-size:14px; font-weight:500; line-height:1.4 }
+  #bearing { color:var(--gold); font-weight:700; font-size:13px; text-shadow:0 1px 4px #000; white-space:nowrap; top:42%; display:grid; justify-items:center; gap:5px }
+  #bearing b { display:block; width:17px; height:17px; background:var(--gold); border:3px solid #483813; outline:2px solid var(--gold); transform:rotate(45deg); box-shadow:0 1px 8px #382e0f }
+  #bearing em { font-style:normal; padding:3px 7px; border-radius:6px; background:#15221acc; margin-top:6px }
+  #vitals, #actions { position:absolute; bottom:26px; display:flex; gap:9px; align-items:center }
+  #vitals { left:25px }
+  .gauge { width:45px; height:45px; padding:3px; border-radius:50%; background:conic-gradient(var(--tone) var(--value,100%),#ffffff40 0); box-shadow:0 1px 6px #03160f60 }
+  .gauge div { display:grid; place-items:center; width:100%; height:100%; background:#112821ea; color:var(--tone); border-radius:50% }
+  .gauge svg { width:20px; height:20px; stroke-width:2 }
+  #actions { right:25px; pointer-events:auto }
+  #actions button { background:#0b231ee0; height:44px; padding:0 12px; font-size:13px; border-color:#ffffff35 }
+  #actions button:hover { background:#275342 }
+  kbd { font:600 12px "Segoe UI",sans-serif; padding:3px 6px; border:1px solid #ffffff57; background:#ffffff13; border-radius:5px; color:white }
+  #prompt,#toast,#status { bottom:105px; font-weight:600; padding:11px 16px; background:#0a1f1de0; border:1px solid #ffffff30; border-radius:12px; box-shadow:0 5px 20px #05191524; width:max-content; max-width:92%; line-height:1.65 }
+  #toast { top:19%; bottom:auto; color:var(--lime); max-width:54% }
+  #status { position:fixed; bottom:45%; z-index:3 }
+  #prompt:empty,#toast:empty { display:none }
+  #hint { position:absolute; left:50%; transform:translateX(-50%); bottom:39px; font-weight:500; font-size:13px; text-shadow:0 1px 4px black; white-space:nowrap }
+  #modal { position:fixed; inset:0; background:#03161183; display:grid; place-items:center; padding:14px; z-index:5 }
+  #panel { width:min(760px,100%); max-height:92vh; display:flex; flex-direction:column; background:#10231ff7; border:1px solid #ffffff30; border-radius:22px; overflow:hidden; box-shadow:0 20px 100px #0006 }
+  #panel>nav, .row { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+  #panel>nav { padding:14px 18px; border-bottom:1px solid var(--edge); gap:5px }
+  nav button { background:transparent; border:none; color:#c1d2cc; box-shadow:none; padding:10px 12px }
+  nav button:last-child { margin-left:auto; font-size:20px; line-height:1 }
+  nav .active, .primary, .primary:hover { background:var(--lime); color:#133523; border-color:transparent }
+  #page { overflow:auto; padding:23px 26px 26px; scrollbar-color:#50645d transparent; line-height:1.5 }
+  h2,h3,p { margin:0 0 10px }
+  h2 { font-size:26px; letter-spacing:-.75px; line-height:1.23; margin:6px 0 12px }
+  h3 { font-size:16px; margin-top:18px }
+  p,.sub { color:var(--muted); font-size:14px }
+  .row>div:first-child { flex:1; min-width:145px }
+  .item { padding:13px 0; border-bottom:1px solid var(--edge) }
+  .item:last-child { border:none }
+  .badge { display:inline-block; background:#ffffff0e; padding:7px 11px; border-radius:8px; margin:0 5px 5px 0; font-size:13px }
+  .badge b { color:var(--lime); margin-left:5px }
+  .box { padding:17px; background:#ffffff08; border:1px solid var(--edge); border-radius:14px; margin:14px 0 }
+  .box p:last-child { margin:0 }
+  .good { color:var(--lime) }
+  .warm { color:var(--gold) }
+  progress { width:100%; height:7px; accent-color:var(--lime) }
+  details { margin-top:14px }
+  summary { cursor:pointer; color:var(--lime); font-weight:600 }
+  #atlas { display:block; width:100%; height:auto; position:relative; aspect-ratio:1.22; border-radius:12px }
+  #board { display:grid; gap:5px; width:min(310px,100%); margin:18px auto }
+  #board button { aspect-ratio:1; font-size:20px; padding:0; border-radius:8px }
+  #board .lit { color:#193722; background:var(--lime) }
+  #feedback { color:var(--gold); margin-top:12px }
+  @media(max-width:1150px) { #hint { bottom:87px } #prompt { bottom:125px } #course { width:174px; left:56% } }
+  @media(max-width:720px) {
+    header { top:12px; inset-inline:14px; gap:6px }
+    header button { width:35px; height:35px }
+    h1 { font-size:20px; margin:0 }
+    .logo { width:24px }
+    #clock { font-size:11px; gap:5px; padding-left:7px }
+    #course { display:none }
+    #mission { left:16px; top:70px; width:78% }
+    #mission strong { font-size:18px }
+    #vitals { left:13px; gap:6px }
+    #actions { right:13px; gap:5px }
+    #actions button { padding:0 7px; height:36px }
+    #actions span,#actions kbd { display:none }
+    .gauge { width:35px; height:35px }
+    #page { padding:17px }
+    #panel>nav { padding:7px; gap:2px }
+    nav button { font-size:12px; padding:8px 6px }
+    #toast { top:33%; max-width:90% }
+    #hint { font-size:12px }
+  }
+  [hidden] { display:none !important }
+  #feedback { position:sticky; top:0; background:#10231f; z-index:2 }
+  #feedback:not(:empty) { padding:9px }
+  #vitals { pointer-events:auto }
+  #page canvas { cursor:crosshair }
+  #atlas { max-height:56vh; object-fit:fill }
+  #clock { font-variant-numeric:tabular-nums }
+  /* Story sequences run on the same WebGL canvas as the playable valley. */
+  body.story #hud,body.story #shade,body.story #night,body.story #clock,body.story header [data-open] {display:none}
+  body.story h1 {margin-right:auto}
+  body.story header {z-index:8; inset:4vh 4vw auto; text-shadow:0 2px 8px #001900}
+  body.story #view {cursor:default}
+  #film {position:fixed; inset:0; z-index:6; background:linear-gradient(0deg,#031b19f7,#031d1ad9 14%,#061c1c7a 36%,transparent 65%),linear-gradient(130deg,#0a292a5e,transparent 44%); display:flex; flex-direction:column; justify-content:flex-end; padding:0 6.5vw 6vh; color:#fffbee}
+  #filmCopy {max-width:min(665px,90vw); text-shadow:0 2px 10px #08232366}
+  #filmLabel,.eyebrow {display:flex; gap:13px; align-items:center; font-weight:700; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:#ffdb87}
+  #filmLabel:before,.eyebrow:before {content:"";width:36px;height:2px;background:currentColor}
+  #film h2,.narrative h2 {font-family:Georgia,serif; font-weight:400; letter-spacing:-.045em}
+  #film h2 {font-size:clamp(37px,min(7vw,8.4vh),86px);line-height:1.05;margin:14px 0}
+  #film p {font-size:clamp(16px,1.55vw,21px); line-height:1.55; color:#fffdf4; margin:0; max-width:57ch}
+  #film nav {display:flex;align-items:center;gap:22px;margin-top:clamp(18px,4vh,38px)}
+  #film button {font-size:15px;line-height:1.2;margin:0}
+  #filmNext {padding:15px 23px;gap:20px;border-radius:9px;background:#e1fc9d;color:#102c22}
+  #filmNext:hover {background:#f4ffcd}
+  #filmNext:after {content:'→';font-size:20px}
+  #filmSkip {color:#f3f5df;font-size:14px; font-weight:500}
+  #filmSteps {display:flex;gap:6px;margin-left:auto}
+  #filmSteps i {height:3px;width:33px;background:#ffffff54}
+  #filmSteps i.current {background:var(--gold)}
+  #filmCopy.enter {animation:fadeIn .44s ease-out}
+  @keyframes fadeIn {from{opacity:.1;transform:translateY(10px)}}
+  #film.flash:before {content:'';position:absolute;inset:0;background:#fff7d8;pointer-events:none;animation:flash .8s forwards}
+  @keyframes flash {0%{opacity:.8}20%{opacity:.6;background:#040f14}100%{opacity:0}}
+  #reason {color:#edf3db;font-size:13px;margin-top:6px;font-weight:500}
+  #mission {background:linear-gradient(90deg,#021b19ad,transparent);padding:10px 20px 12px 16px;border-left:2px solid var(--gold)}
+  #trailHelp {display:inline-block;margin-top:7px;font-size:12px;color:#e0f9b4}
+  .narrative {border-radius:12px;background:linear-gradient(122deg,#25493b,#102e2c);padding:22px;margin-bottom:19px;position:relative;overflow:hidden}
+  .narrative h2 {font-size:34px; margin:9px 0;color:#fffbe6}
+  .narrative p {color:#eff5e8; font-size:16px;line-height:1.55}
+  .narrative .eyebrow {font-size:10px}
+  .quote {border-left:2px solid #ffda80;padding:0 14px;line-height:1.55;color:#f4f1dc}
+  .lead {border:1px solid #aacf9144;background:#9abb760c;border-radius:13px;padding:15px 18px;margin:13px 0}
+  .lead b {font-size:17px}
+  .lead p {margin:3px 0 5px}
+  .chapterRow {padding:10px 0; border-bottom:1px solid var(--edge);margin:0}
+  .chapterRow p {margin:9px 0 2px}
+  #scout {display:block; width:max-content; max-width:90vw; color:#f2ffd8; position:absolute; bottom:185px;left:50%;transform:translateX(-50%);text-shadow:0 2px 3px #132212;padding:9px 14px;background:#0d2d26d9;border-radius:10px;font-size:14px}
+  #scout:empty {display:none}
+  @media(max-width:650px) {
+    #film {padding:0 6vw 5vh}
+    #film nav {gap:9px}
+    #filmNext {padding:12px 16px;gap:10px}
+    #filmSteps i {width:13px}
+    #film p {font-size:16px}
+    #film h2 {font-size:39px}
+    #filmLabel {font-size:10px}
+    #reason {font-size:12px}
+  }
+  @media(max-height:540px) {
+    #film {padding-bottom:4vh}
+    #film h2 {font-size:32px;margin:5px 0}
+    #film p {font-size:14px;line-height:1.32}
+    #film nav {margin-top:12px}
+    #filmNext {padding:8px 15px}
+  }
+  @media(prefers-reduced-motion:reduce) { #filmCopy.enter,#film.flash:before {animation:none; opacity:1} #film.flash:before{display:none} }
+  /* Phone controls stay outside the centre of the view. */
+  #walkPad,#rideHud,.riding #hud,.riding #night,.riding #clock {display:none}
+  .touch #walkPad,.riding #rideHud {display:block;position:fixed;inset:0;pointer-events:none}
+  .touch {--safeL:max(16px,env(safe-area-inset-left));--safeR:max(16px,env(safe-area-inset-right));--base:max(15px,env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+  .touch #hint,.touch #actions kbd,.touch #actions span,.touch #prompt kbd,.touch #course,.touch #full {display:none}
+  .touch header {top:12px;inset-inline:var(--safeL) var(--safeR)}
+  .touch header button,.touch #actions button {width:42px;height:42px;padding:0;border-radius:50%;background:#0b2824c7}
+  .touch #actions {right:calc(var(--safeR) + 103px);top:12px;bottom:auto;gap:7px}
+  .touch #vitals {pointer-events:none;bottom:var(--base);left:var(--safeL);gap:6px}
+  .touch .gauge {width:36px;height:36px}
+  .touch #prompt {bottom:var(--base);max-width:43%;font-size:13px;padding:6px 12px}
+  .touch #scout {bottom:72px;font-size:12px;max-width:48%;white-space:normal;text-align:center}
+  .touch #mission {top:65px;left:var(--safeL)}
+  .touch #view {cursor:default}
+  .touch button {touch-action:manipulation}
+  #hand {position:absolute;right:var(--safeR);bottom:var(--base);width:148px;height:143px}
+  #hand button,#pedal {position:absolute;touch-action:none;pointer-events:auto;border-radius:50%;display:flex;flex-direction:column;gap:2px;padding:0;font-size:11px;font-weight:700;box-shadow:0 4px 14px #05282255,inset 0 0 0 3px #ffffff18;border:1px solid #ffffff80}
+  #hand button:not(.primary) {width:57px;height:57px;background:#0b2824d6}
+  #hand button svg {width:22px;height:22px;stroke-width:1.9}
+  #hand #interact,#pedal {width:76px;height:76px;right:3px;bottom:2px;border:2px solid #f2ffd7;box-shadow:0 3px 14px #05282266,0 0 0 4px #163f3099;font-size:13px}
+  #hand #interact svg,#pedal svg {width:29px;height:29px}
+  #find {left:0;bottom:10px}
+  #quick {right:13px;top:0}
+  #hand button:active,#pedal.held {background:var(--gold);color:#132e27;transform:scale(.94)}
+  #coach {position:absolute;left:50%;bottom:var(--base);transform:translateX(-50%);color:#fffbe9;font-size:12px;font-weight:600;background:#0b2824ce;border-radius:18px;padding:9px 15px;text-align:center;width:max-content;max-width:44vw}
+  .touch #prompt:not(:empty)~#walkPad #coach {display:none}
+  .touch #pedal {display:flex;position:absolute;right:calc(var(--safeR) + 6px);bottom:calc(var(--base) + 6px)}
+  .touch #rideHint {bottom:var(--base);max-width:55%;font-size:13px}
+  .touch #panel>nav {padding:6px 10px}
+  .touch #panel>nav button {min-height:39px}
+  .touch #page {padding:14px 20px}
+  .touch .narrative {padding:14px 18px;margin-bottom:10px}
+  .touch .narrative h2 {font-size:25px}
+  .touch .narrative p {font-size:15px}
+  @media(max-width:610px){
+    .touch #clock,.touch h1 {display:none}
+    .touch .logo {margin-right:auto}
+    .touch #prompt,.touch #coach {bottom:168px;max-width:89vw}
+    .touch #scout {bottom:220px;max-width:90vw}
+    .touch #rideHint {bottom:120px;max-width:86vw}
+    .touch #panel>nav button {padding:8px 5px}
+  }
+  .riding h1 {margin-right:auto}
+  .riding #view {cursor:default}
+  #rideCard,#rideHint,#rideNotice {position:absolute;left:50%;transform:translateX(-50%);border-radius:18px;box-shadow:0 4px 24px #001d2444;text-align:center}
+  #rideCard {top:18px;background:#092d2bef;padding:13px 20px 10px;width:min(400px,52vw);border:1px solid #ffffff44}
+  #rideCard div {display:flex;align-items:center;justify-content:space-between;font-weight:650;gap:6px}
+  #rideCard b {color:var(--gold);font-size:17px}
+  #rideCard progress {margin:9px 0 3px;display:block}
+  #rideHint,#rideNotice {width:max-content;max-width:86vw;background:#062824e3;padding:10px 16px;font-size:14px;font-weight:600}
+  #rideHint {bottom:26px}
+  #rideNotice {top:29%;background:var(--gold);color:#103b31}
+  #rideNotice:empty {display:none}
+  #pedal {display:none}
+  @media(max-width:720px) {
+    #rideCard {top:59px;width:min(92vw,380px);padding:10px 14px;font-size:13px}
+    #rideHint {font-size:12px}
+    .touch #actions button {min-width:40px}
+  }
+  @media(max-height:500px) {
+    .touch #mission {top:62px;left:var(--safeL);width:46%;line-height:1.25}
+    .touch #mission strong,.touch #trailHelp {display:none}
+    .touch #reason,.touch #goal {font-size:12px}
+    .touch #scout {bottom:74px;width:44%;font-size:12px}
+    .touch #prompt,.touch #coach {bottom:var(--base);max-width:43%}
+    .touch #toast {top:39%;max-width:55%;font-size:12px}
+    .touch #actions span {display:none}
+    .touch #vitals .gauge {height:34px;width:34px}
+    .touch #rideHint {bottom:12px;max-width:52%;padding:7px 13px;font-size:12px}
+    .touch #page h2 {font-size:21px}
+    .touch #film p {max-width:85vw}
+    .touch #film h2 {font-size:clamp(25px,8vh,36px)}
+    .touch #film {padding-inline:max(5vw,env(safe-area-inset-left))}
+    .riding .logo,.riding h1 {display:none}
+    .riding header {justify-content:flex-end;top:10px;right:10px}
+    #rideCard {top:10px;left:12px;transform:none;width:min(340px,64vw);padding:8px 12px;font-size:12px}
+  }
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="First-person jungle. Move with WASD. Click to look around, Escape to release."></canvas>
+<div id="night"></div><div id="shade"></div>
+<header>
+  <svg class="logo" viewBox="0 0 40 42" aria-hidden="true">
+    <path d="M5 32C-3 14 14 3 37 3c-1 5-2 9-3 12l-12 4 10-1c-1 4-4 8-6 10l-12 .5 8 3c-4 3-10 4-14 2C13 24 22 15 30 9 19 15 10 24 5 32Z"/>
+    <path d="M2 40C6 30 16 20 24 15 14 24 8 33 6 40Z"/>
+  </svg>
+  <h1>Canopy</h1><div id="clock"></div>
+  <button data-open="Pause" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14" stroke-width="3"/></svg></button>
+  <button id="sound" aria-label="Enable jungle sounds" title="Enable jungle sounds" aria-pressed="false">
+    <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
+  </button>
+  <button id="full" aria-label="Enter fullscreen" title="Enter fullscreen" aria-pressed="false">
+    <svg viewBox="0 0 24 24"><path class="off" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path class="on" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></svg>
+  </button>
+</header>
+<div id="hud">
+  <div id="dot"></div><div id="course"></div>
+  <div id="mission"><div class="tag" id="chapter"></div><strong id="title"></strong><div id="goal"></div><div id="reason"></div><span id="trailHelp"></span></div>
+  <div id="scout"></div>
+  <div id="bearing"><b></b><em></em></div>
+  <div id="vitals"></div>
+  <div id="hint"><kbd>W A S D</kbd> Move　 Drag to look　 <kbd>E</kbd> Interact</div>
+  <div id="actions"></div>
+  <div id="prompt"></div><div id="toast" role="status"></div>
+  <div id="walkPad">
+    <div id="coach">Drag left side to walk　·　Swipe right side to look</div>
+    <div id="hand">
+      <button id="find" data-key="KeyB">Find</button>
+      <button id="quick" data-open="Craft">Craft</button>
+      <button id="interact" class="primary" data-key="KeyE">Use</button>
+    </div>
+  </div>
+</div>
+<section id="rideHud" aria-label="Bicycle trail">
+  <div id="rideCard"><div><span id="routeName">South Cache</span><span id="remaining"></span><b id="starCount"></b></div>
+    <progress id="routeBar" aria-label="Distance travelled"></progress></div>
+  <div id="rideNotice" role="status"></div><div id="rideHint"></div>
+  <button id="pedal" class="primary">Pedal</button>
+</section>
+<div id="modal" hidden><section id="panel" role="dialog" aria-modal="true" aria-label="Field journal"><nav id="tabs"></nav><div id="page"></div></section></div>
+<section id="film" hidden aria-label="Story">
+  <div id="filmCopy" aria-live="polite">
+    <div id="filmLabel"></div><h2 id="filmTitle"></h2><p id="filmText"></p>
+  </div>
+  <nav><button id="filmNext"></button><button id="filmSkip">Skip intro</button><div id="filmSteps"></div></nav>
+</section>
+<template id="gamePrivacy">
+  <h2>Canopy — Lost Signal</h2>
+  <h3>Privacy policy for the Android game</h3>
+  <p>Effective 14 December 2026</p>
+  <p>The developer of Canopy — Lost Signal, identified on its Google Play listing, provides this offline game for children and families. For privacy questions, a parent or guardian can use the developer email under App support on that listing.</p>
+  <h3>What stays on your device</h3>
+  <p>The game saves your position in the jungle, inventory, quest and puzzle progress, bike rides, scores and play time in the app’s private storage. This lets you continue playing. Your position is a place in the game. The app does not access your real location, contacts, camera or microphone.</p>
+  <p>The app has no accounts, chat, advertising, purchases, analytics or tracking. It does not send your save, personal information or device identifiers to the developer or other companies. It does not ask children for personal details.</p>
+  <h3>Save files and deletion</h3>
+  <p>Your current save stays on this device until you replace it, clear the app’s storage or uninstall the game. To start fresh, open Pause, choose New game and confirm. Clearing storage or uninstalling removes local progress.</p>
+  <p>Import reads a game file you choose. Export writes a copy to a location you choose using Android’s file picker. A storage provider you choose may sync it under its own terms. You control those copies and must delete them separately. The game has no automatic cloud sync.</p>
+  <h3>Help for parents</h3>
+  <p>If you contact support outside the game, please leave out children’s personal information. Google Play manages store downloads, testing and feedback separately under its own privacy terms.</p>
+</template>
+<div id="status" role="status">Growing the jungle…</div>
+<script type="module">
+const $ = id => document.getElementById(id);
+const canvas = $('view');
+const mobileApp=location.hostname==='appassets.androidplatform.net';
+const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')
+  .catch(() => import('https://unpkg.com/three@0.160.0/build/three.module.js'))
+  .catch(error => {
+    $('status').textContent = 'Could not load Three.js. Check your connection and reload.';
+    throw error;
+  });
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({canvas, antialias: !mobileApp, powerPreference: 'low-power'});
+} catch (error) {
+  $('status').textContent = 'WebGL is unavailable. Open this page in a WebGL-enabled browser.';
+  throw error;
+}
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xb5debd);
+scene.fog = new THREE.Fog(scene.background, 3, 26);
+const camera = new THREE.PerspectiveCamera(66, 1, .045, 34);
+camera.position.set(0, 1.55, 6);
+camera.rotation.order = 'YXZ';
+camera.rotation.x = -.065;
+camera.rotation.y = -.075;
+
+// Static lighting is baked into vertex colors once, including the canopy shade.
+const ambient = new THREE.AmbientLight(0xc8e8ff, .63);
+const sun = new THREE.DirectionalLight(0xffefac, 1.18);
+sun.position.set(7, 11, -5).normalize();
+scene.add(ambient, sun);
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+const { sin, cos, PI, floor, abs, min, max, sqrt } = Math;
+const TAU = PI * 2;
+const clamp = (v, a=0, b=1) => max(a, min(b, v));
+let seed = 831;
+function random(a=0,b=1) {
+  seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+  return a + (b-a)*seed/4294967296;
+}
+const pick = list => list[floor(random(0,list.length))];
+const radial = (p,a,r,h=0) => V(p.x+r*cos(a), p.y+h, p.z+r*sin(a));
+const mix = (a,b,t) => a.clone().lerp(b,t);
+const paint = (hex, k=1) => new THREE.Color(hex).multiplyScalar(k);
+const pathX = z => 1.62*sin((5-z)*.316) + .52*sin((7-z)*.58) - .26;
+const pathWidth = z => 1.28 + .2*sin(z*.85) + .18*cos(z*1.41);
+const edge = (x,z) => abs(x-pathX(z))-pathWidth(z);
+
+// Small spatial batches keep draw calls down and let Three cull whole thickets.
+const tiles = new Map();
+let batch;
+function tile(x,z) {
+  const id = floor(x/8) + ',' + floor(z/8);
+  if (!tiles.has(id)) tiles.set(id, {points:[], colors:[]});
+  batch = tiles.get(id);
+}
+const normal = V(), side = V();
+function vertex(p, c, light, k) {
+  const a = ambient.color, s = sun.color;
+  batch.points.push(p.x,p.y,p.z);
+  batch.colors.push(c.r*k*(a.r*ambient.intensity+s.r*light),
+                    c.g*k*(a.g*ambient.intensity+s.g*light),
+                    c.b*k*(a.b*ambient.intensity+s.b*light));
+}
+function tri(p,q,r,color,k=1,up=false,shades=null) {
+  normal.subVectors(q,p).cross(side.subVectors(r,p)).normalize();
+  if (up && normal.y<0) normal.negate();
+  const light = sun.intensity*max(0,normal.dot(sun.position));
+  vertex(p,color,light,k*(shades ? shades[0] : 1));
+  vertex(q,color,light,k*(shades ? shades[1] : 1));
+  vertex(r,color,light,k*(shades ? shades[2] : 1));
+}
+function quad(a,b,c,d,color,k=1,up=false) {
+  tri(a,b,c,color,k,up);
+  tri(a,c,d,color,k,up);
+}
+function finishTiles(parent=scene) {
+  const material = new THREE.MeshBasicMaterial({side:THREE.DoubleSide, vertexColors:true});
+  for (const {points,colors} of tiles.values()) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(points,3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(colors,3));
+    parent.add(new THREE.Mesh(geo,material));
+  }
+  tiles.clear();
+  batch = null;
+}
+function stem(start,end,r1,r2,color,n=5) {
+  const axis = end.clone().sub(start).normalize();
+  const u = axis.clone().cross(abs(axis.y)>.95 ? V(1,0,0) : V(0,1,0)).normalize();
+  const v = axis.clone().cross(u);
+  let a,b;
+  for (let i=0;i<=n;i++) {
+    const angle = i*TAU/n;
+    const dir = u.clone().multiplyScalar(cos(angle)).addScaledVector(v,sin(angle));
+    const c = start.clone().addScaledVector(dir,r1);
+    const d = end.clone().addScaledVector(dir,r2);
+    if (i) quad(a,c,d,b,color);
+    a=c; b=d;
+  }
+}
+
+// Overlapping, uneven rings make faceted stones and cloud-like tree crowns.
+function mound(p,w,h,depth,base,top=base,n=7) {
+  const peak = radial(p,random(0,TAU),w*.19,h);
+  const foot = V(p.x,p.y-h,p.z);
+  const ring = (a,r,y) => V(p.x+w*r*cos(a),p.y+h*y,p.z+depth*r*sin(a));
+  let a,b,first,second;
+  for(let i=0;i<=n;i++) {
+    const t=i*TAU/n;
+    const c=i===n ? first : ring(t,random(.86,1.12),random(-.42,-.13));
+    const d=i===n ? second : ring(t+.35,random(.54,.88),random(.29,.76));
+    if(i) {
+      tri(foot,a,c,base,.45);
+      tri(a,b,d,base,random(.72,.96));
+      tri(a,d,c,base,random(.65,.88));
+      tri(b,peak,d,top,random(.88,1.09));
+    } else { first=c; second=d; }
+    a=c; b=d;
+  }
+}
+
+// Folded leaves have a raised spine and arch toward their tips.
+const greens = [0x378241,0x57a239,0x85ba38,0x29764b,0x66a934];
+const cool = [0x156650,0x20774e,0x228650,0x408c42,0x267347];
+function leaf(p,angle,len,width,rise,drop,color,steps=3,split=false) {
+  const across=V(-sin(angle),0,cos(angle));
+  const bend=random(-.19,.19)*len;
+  const mid = t => radial(p,angle,len*t,rise*t-drop*t*t).addScaledVector(across,bend*t*t);
+  let spine=p,left=p,right=p;
+  for(let i=1;i<=steps;i++) {
+    const t=i/steps, next=mid(t);
+    const w=i===steps ? 0 : width*sqrt(sin(PI*t))*random(.88,1.1);
+    const l=next.clone().addScaledVector(across,w);
+    const r=next.clone().addScaledVector(across,-w);
+    l.y-=w*.36; r.y-=w*.6;
+    const k=.52+.55*t;
+    if(i>1) {
+      tri(spine,left,next,color,k,true);
+      tri(spine,right,next,color,k*.85,true);
+    }
+    if(w) {
+      tri(left,l,next,color,k,true);
+      tri(right,r,next,color,k*.85,true);
+    }
+    spine=next; left=l; right=r;
+    if(split && i>1 && i<steps-1) {
+      const cut=random(.06,.27)*len/steps;
+      for(const tip of [left,right]) {
+        tip.x+=cos(angle)*cut; tip.z+=sin(angle)*cut;
+      }
+    }
+  }
+}
+function bush(p,size,bright=false,count=10) {
+  const palette = bright ? greens : cool;
+  for(let i=0;i<count;i++) {
+    const a=i*2.4, length=size*random(.59,1.11);
+    const upright=i%3===0;
+    leaf(p,a,length*(upright?.48:1),length*random(.12,.235),
+      length*(upright?1.52:1.08),length*random(.45,.94),paint(pick(palette),random(.78,1.25)),
+      size>1?5:3,size>1);
+  }
+}
+function frond(p,a,size,color,palm=false) {
+  const dir=V(-sin(a),0,cos(a));
+  const arc=t=>radial(p,a,size*t,size*(1.15*t-(palm?1.54:.88)*t*t));
+  const count=palm?13:9;
+  let prev=p;
+  for(let i=1;i<=count;i++) {
+    const t=i/count, q=arc(t);
+    const rib=dir.clone().multiplyScalar(size*.013);
+    quad(prev.clone().add(rib),prev.clone().sub(rib),q.clone().sub(rib),q.clone().add(rib),color,1.1,true);
+    if(i>1) {
+      for(const s of [-1,1]) {
+        const w=(.1+.16*sin(t*PI))*(1-.5*t)*size;
+        const tip=arc(t+.13).addScaledVector(dir,w*s);
+        tip.y-=w*(palm?random(.9,1.52):.34);
+        const base=mix(prev,q,.08);
+        const elbow=mix(base,tip,.58);
+        elbow.y+=w*.24;
+        tri(base,q,elbow,color,.8,true);
+        tri(q,tip,elbow,color,random(.86,1.16),true);
+      }
+    }
+    prev=q;
+  }
+}
+function fern(p,size) {
+  for(let i=0;i<7;i++) frond(p,i*2.4,size*random(.56,1.12),paint(pick(greens),1.18));
+}
+function flowers(p,size) {
+  // Heliconia bracts
+  for(let j=0;j<5;j++) {
+    const base=radial(p,j*2.4,size*random(.1,.46));
+    const tip=radial(base,j*2.4,size*.19,size*random(.55,1.12));
+    stem(base,tip,.012,.009,paint(0x619331),3);
+    const a=random(0,PI);
+    for(let i=0;i<5;i++) {
+      const q=mix(base,tip,.71+i*.069);
+      const w=size*(1-i*.13);
+      const angle=a+i*PI;
+      const end=radial(q,angle,w*.145,w*.19);
+      const side=radial(q,angle+1.57,w*.062,w*.076);
+      const back=radial(q,angle-1.57,w*.062,w*.076);
+      const c=paint(i>2?0xff7408:0xff3215,1.32);
+      tri(q,side,end,c,1,true); tri(q,end,back,c,.95,true);
+      tri(side,back,end,paint(0xffab0b,1.4),1,true);
+    }
+  }
+}
+
+// A low-resolution shade field combines contact shadows and long tree shadows.
+const radius=16, resolution=12, grid=radius*resolution*2+1;
+const shade=new Float32Array(grid*grid).fill(1);
+function shadow(p,r,strength) {
+  const x=(p.x+radius)*resolution, z=(p.z+radius)*resolution;
+  const span=r*resolution;
+  for(let i=max(0,floor(x-span));i<=min(grid-1,x+span);i++) {
+    for(let j=max(0,floor(z-span));j<=min(grid-1,z+span);j++) {
+      const d=((i-x)**2+(j-z)**2)/(span*span);
+      if(d<1) shade[i+j*grid]*=1-strength*(1-d)**2;
+    }
+  }
+}
+const obstacles=[];
+function solid(p,r) {
+  obstacles.push({x:p.x,z:p.z,r:r+.23});
+  shadow(p,r*2.45,.86);
+}
+function rock(x,z,size) {
+  tile(x,z);
+  const p=V(x,.17*size,z);
+  if(size>.52) solid(p,.79*size);
+  else shadow(p,1.48*size,.77);
+  const color=paint(pick([0x727566,0x75796f,0x626461,0x79796a]),random(.72,1));
+  const cap=size>.45 && random()<.73 ? paint(0x79903d) : color;
+  mound(p,size,size*random(.48,.95),size*.81,color,cap);
+}
+const bark = [0x70503a,0x564233,0x64513b,0x523c31,0x644434];
+const crowns = [0x317344,0x4a8d38,0x669837,0x206640,0x287345];
+function vine(start,length) {
+  const color=paint(0x3b572b), phase=random(0,6);
+  let prev=start;
+  const steps=Math.ceil(length*3);
+  for(let i=1;i<=steps;i++) {
+    const t=i/steps;
+    const q=radial(start,phase+t*5,.19*sin(t*6),-t*length);
+    stem(prev,q,.026-.016*t,.023-.015*t,color,3);
+    if(i%2 || random()<.5) {
+      const s=random(.13,.33);
+      leaf(q,phase+i*2.5,s,.49*s,.65*s,1.36*s,paint(pick(greens)),2);
+    }
+    prev=q;
+  }
+}
+function tree(x,z,r,h) {
+  tile(x,z);
+  const p=V(x,0,z), detailed=x*x+z*z<225;
+  solid(p,r*1.17);
+  for(let i=0;i<11;i++) shadow(V(x-i*r*.58,0,z+i*r*.42),r*(1.62+i*.11),.34-i*.023);
+  const wood=paint(pick(bark),random(.77,1.1));
+  const lean=radial(V(),random(0,TAU),random(.18,1.18));
+  const axis=t=>p.clone().addScaledVector(lean,t).setY(h*t);
+  const n=detailed?9:6, phase=random(0,TAU);
+  const levels=[0,.13,.55,1], widths=[1.51,1,.83,.55];
+  const strips=Array.from({length:n},()=>random(.74,1.23));
+  let last;
+  for(let k=0;k<levels.length;k++) {
+    const center=axis(levels[k]);
+    if(k===2) center.x+=r*.35;
+    const ring=strips.map((_,i)=>radial(center,phase+i*TAU/n,r*widths[k]*random(.92,1.08)));
+    if(k) {
+      for(let i=0;i<n;i++) {
+        const j=(i+1)%n;
+        const a=last[i],b=ring[i],c=ring[j],d=last[j];
+        const tint=strips[i];
+        tri(a,b,c,wood,tint,false,[k===1?.38:.94,1,1]);
+        tri(a,c,d,wood,tint,false,[k===1?.38:.94,1,k===1?.42:1]);
+        if(detailed && k!==3) {
+          const mid=mix(a,d,random(.16,.88));
+          tri(mid,mix(a,b,random(.34,.94)),mix(a,d,.44),wood,tint*.68);
+        }
+      }
+    }
+    last=ring;
+  }
+  if(detailed) {
+    // Buttress roots flare out into the leaf litter.
+    for(let i=0;i<7;i++) {
+      const a=i*TAU/7+phase;
+      const tip=radial(p,a,r*random(2.2,3.55),-.025);
+      const high=radial(p,a,r*.75,r*random(1.7,3.9));
+      const l=radial(p,a-.34,r*1.33), b=radial(p,a+.34,r*1.38);
+      const ridge=radial(p,a,r*1.82,r*random(.56,.92));
+      tri(l,high,ridge,wood,.84,true); tri(l,ridge,tip,wood,.71,true);
+      tri(b,ridge,high,wood,.64,true); tri(b,tip,ridge,wood,.54,true);
+      shadow(mix(tip,p,.38),r,.75);
+    }
+    if(r>.43) {
+      for(let i=0;i<3;i++) {
+        const q=radial(axis(.32),phase+i*2.1,r*.89,random(-1.3,1.9));
+        bush(q,random(.4,.75),true,6);
+      }
+    }
+  }
+  const count=detailed?4:3;
+  for(let i=0;i<count;i++) {
+    const a=i*2.4+phase, size=random(1.75,3.3);
+    const start=axis(.41+.105*i);
+    const elbow=radial(start,a,size*.53,h*.14);
+    const end=radial(elbow,a+.23,size*.54,h*.105);
+    stem(start,elbow,r*.55,r*.32,wood);
+    stem(elbow,end,r*.35,.09,wood);
+    const base=paint(pick(crowns));
+    mound(end,size,random(1,1.74),size*.93,base,paint(pick(greens)),8);
+    if(detailed) {
+      mound(radial(end,a+1.9,size*.8,-.33),size*.69,.92,size*.66,base);
+      if(random()<.53) vine(radial(end,a+1.65,1.25),random(1.5,min(5,end.y-1)));
+    }
+  }
+  mound(axis(1),3.15,1.74,3.25,paint(pick(crowns)));
+}
+function palm(x,z,h,a,size) {
+  tile(x,z);
+  const base=V(x,0,z);
+  solid(base,.25);
+  let prev=base;
+  for(let i=1;i<=10;i++) {
+    const t=i/10;
+    const q=radial(base,a,h*.28*sin(1.64*t),h*t);
+    stem(prev,q,.21-.08*t,.18-.08*t,paint(i%2 ? 0x826641:0x70593d),7);
+    prev=q;
+  }
+  for(let i=0;i<10;i++) frond(prev,i*2.4,size*random(.75,1.2),paint(pick(greens)),true);
+  bush(prev,size*.56,true,7);
+}
+
+// Frame the start of the walk, then populate the rest from a fixed seed.
+const landmarks=[
+  [-3.45,1.75,.72,9.2],[4.45,1.15,.66,10],[-2.65,-3.25,.53,8.35],
+  [5.9,-4.8,.72,10.2],[-6,-6,.48,8],[2.9,-9.5,.48,9.8],
+  [-4.8,-11,.66,8.4],[.15,-14,.34,8.7],[-6.9,5,.59,8.4],[5.8,6,.44,8]
+];
+landmarks.forEach(args=>tree(...args));
+for(let i=0;i<230;i++) {
+  const x=random(-22,22), z=random(-22,22), r=random(.2,.61);
+  if(max(abs(x),abs(z))>15 || edge(x,z)<r+1 || (abs(x)<6 && z>-12 && z<6)) continue;
+  if(obstacles.some(o=>(o.x-x)**2+(o.z-z)**2<4.4)) continue;
+  tree(x,z,r,random(6.4,12.6));
+}
+palm(3.8,-2.3,4.8,PI+.18,2.48);
+palm(-4.3,-.9,5.2,.22,2.65);
+palm(-2.95,-6.95,4.25,.22,2.06);
+palm(5.8,4.7,5.3,2,2.45);
+palm(-5.3,9,4.55,-.64,2.25);
+for(const args of [[-4.7,1.9,.82],[-1.68,2.45,.57],[-1.14,2.12,.31],
+  [3.04,2.95,.92],[2.34,3.15,.4],[2.07,-4.35,.73],[-1.3,-1.6,.91],
+  [-.62,-1.53,.43],[-.74,-2.04,.32],[-3.3,-7.3,1.03]]) rock(...args);
+for(let i=0;i<165;i++) {
+  const x=random(-16,16), z=random(-16,16), r=random(.24,1.15);
+  if(max(abs(x),abs(z))<15 && edge(x,z)>r+.22) rock(x,z,r);
+}
+
+function plant(x,z,s,kind) {
+  const p=V(x,0,z);
+  tile(x,z);
+  shadow(p,s*1.03,.69);
+  if(kind==='fern') fern(p,s);
+  else if(kind==='flower') { bush(p,s*.65,false,8); flowers(p,s); }
+  else bush(p,s,kind==='lime');
+}
+for(let i=0;i<560;i++) {
+  const x=random(-15,15), z=random(-16,15), s=random(.48,1.75);
+  if(edge(x,z)<s*.73) continue;
+  if(x*x+z*z>145) {
+    tile(x,z);
+    mound(V(x,s*.45,z),s,s*.74,s,paint(pick(cool)),paint(pick(greens)),5);
+  } else plant(x,z,s,pick(['lime','dark','dark','lime','dark','flower']));
+}
+for(let i=0;i<98;i++) {
+  const z=random(-12,14), s=random(.26,.83);
+  const x=pathX(z)+(i%2?1:-1)*(pathWidth(z)+random(.12,1.27));
+  plant(x,z,s,pick(['dark','lime','lime','dark','fern']));
+}
+for(const args of [[-2.6,3.48,1.65,'dark'],[-1.36,3.55,1,'fern'],[-1.83,3.23,1,'flower'],
+  [-1.76,.3,1.52,'lime'],[-.51,.55,.76,'fern'],[2.44,3.87,1.43,'dark'],
+  [2.11,3.36,.88,'flower'],[1.75,3.97,.82,'fern'],[3.23,.3,1.34,'lime'],
+  [2.45,-.37,1.05,'flower'],[-.59,-1.08,.68,'flower'],[1.1,-4.4,1.08,'fern']]) plant(...args);
+
+// Blades, loose leaves and small stones break up the edges of the trail.
+for(let i=0;i<2300;i++) {
+  const z=random(-15,15);
+  const x=i%2 ? random(-13,13) : pathX(z)+(i%4===1?1:-1)*(pathWidth(z)+random(-.24,1.65));
+  const e=edge(x,z);
+  if(e<-.25) continue;
+  tile(x,z);
+  const p=V(x,0,z), h=random(.09,.48)*clamp(e+.5,.26,1);
+  shadow(p,h*.78,.54);
+  const tint=paint(pick(greens),random(.71,1.34));
+  for(let j=0;j<6;j++) {
+    const a=random(0,TAU), q=radial(p,a,random(0,h*.46));
+    tri(q,radial(q,a+1.57,h*.125),radial(q,a,h*random(.32,.91),h*random(.51,1.17)),tint,1,true,[.36,.36,1]);
+  }
+}
+for(let i=0;i<600;i++) {
+  const z=random(-16,15), x=pathX(z)+random(-1.65,1.65);
+  const s=random(.026,.116)*(edge(x,z)<-.46?.58:1);
+  if(i%4===0) rock(x,z,s);
+  else {
+    tile(x,z);
+    const p=V(x,.008,z), a=random(0,TAU);
+    const q=radial(p,a,2*s,.006);
+    const tint=paint(pick([0x94642a,0xcd9234,0x73832e,0xb78c45,0x845833]));
+    tri(p,radial(p,a+.4,s,.015),q,tint,.89,true);
+    tri(p,q,radial(p,a-.4,s,.015),tint,.68,true);
+  }
+}
+
+// Break up the skyline behind the walkable patch and frame the sunlit gap.
+for(const [x,y,z,length] of [[-3,6.15,-.35,3.6],[-2.82,6.12,-.28,2.93],
+  [-1.09,6.7,-4.25,3.8],[4,6.1,-.8,3.55],[4.3,6,-.5,2.62],[5.2,6,-5.3,3.8]]) {
+  tile(x,z);
+  vine(V(x,y,z),length);
+}
+for(const [x,y,z] of [[-2.86,1.84,2.07],[4,1.55,1.33],[-2.34,2.14,-3.1]]) {
+  tile(x,z);
+  for(let i=0;i<6;i++) frond(V(x,y,z),i*1.23,random(.58,1.04),paint(pick(greens)),true);
+}
+
+const noiseTable=Float32Array.from({length:65536},()=>random());
+function noise(x,z) {
+  const u=floor(x), v=floor(z);
+  const at=(i,j)=>noiseTable[(i&255)+((j&255)<<8)];
+  return (at(u,v)*(1-x+u)+at(u+1,v)*(x-u))*(1-z+v)
+       + (at(u,v+1)*(1-x+u)+at(u+1,v+1)*(x-u))*(z-v);
+}
+function groundColor(i,j,outer) {
+  const x=i/resolution-radius,z=j/resolution-radius;
+  const fine=noise(x*3.3,z*3.3), patches=noise(x*1.41,z*1.41);
+  const e=(outer?trail(x,z):edge(x,z))+.64*(fine-.5)+.95*(patches-.5);
+  const blade=paint(0x506c2b).lerp(paint(0x9aae39),patches);
+  const dirt=paint(0x966036).lerp(paint(0xe7b970),.26+.47*fine+.22*patches);
+  const base=dirt.lerp(blade,clamp(e*2.4+.5));
+  const light=clamp((noise(x*.71,z*.72)*.58+patches*.27+fine*.15-.415)*6);
+  const k=shade[i+j*grid]*(.38+.62*light)*random(.88,1.09);
+  base.multiply(paint(0x8baab2).lerp(paint(0xffedb5),light)).multiplyScalar(k);
+  // Blend to the same trail and shade on both sides of each patch boundary.
+  const boundary=clamp((max(abs(x),abs(z))-radius+2.3)/2.3);
+  if(boundary>0) {
+    const lateral=abs(x)>abs(z)?z:x;
+    const transition=paint(0x566833).lerp(paint(0xba8e50),clamp(1.84-abs(lateral)));
+    base.lerp(transition.multiplyScalar(.58),boundary);
+  }
+  return base;
+}
+function buildGround(outer=false) {
+  const pixels=new Uint8ClampedArray(grid*grid*4);
+  const light=ambient.color.clone().multiplyScalar(ambient.intensity)
+    .add(sun.color.clone().multiplyScalar(sun.position.y*sun.intensity));
+  for(let j=0;j<grid;j++) for(let i=0;i<grid;i++) {
+    const color=groundColor(i,j,outer).multiply(light).convertLinearToSRGB();
+    const offset=4*((grid-1-j)*grid+i);
+    pixels[offset]=255*color.r;
+    pixels[offset+1]=255*color.g;
+    pixels[offset+2]=255*color.b;
+    pixels[offset+3]=255;
+  }
+  const map=new THREE.DataTexture(new Uint8Array(pixels.buffer),grid,grid);
+  map.colorSpace=THREE.SRGBColorSpace;
+  map.magFilter=map.minFilter=THREE.LinearFilter;
+  map.needsUpdate=true;
+  const floorMesh=new THREE.Mesh(new THREE.PlaneGeometry(2*radius,2*radius),new THREE.MeshBasicMaterial({map}));
+  floorMesh.rotation.x=-PI/2;
+  scene.add(floorMesh);
+  return floorMesh;
+}
+finishTiles();
+const homeGround=buildGround();
+
+// Blend the horizon into the fog and let sunlight filter through the canopy.
+const skyGeometry=new THREE.SphereGeometry(32,32,48);
+const skyPositions=skyGeometry.attributes.position;
+const skyColors=[];
+for(let i=0;i<skyPositions.count;i++) {
+  const t=clamp(skyPositions.getY(i)/10);
+  const c=scene.background.clone().lerp(paint(0xfff7c9),t);
+  skyColors.push(c.r,c.g,c.b);
+}
+skyGeometry.setAttribute('color',new THREE.Float32BufferAttribute(skyColors,3));
+const sky=new THREE.Mesh(skyGeometry,new THREE.MeshBasicMaterial({
+  side:THREE.BackSide, vertexColors:true, fog:false, depthWrite:false
+}));
+sky.renderOrder=-1;
+scene.add(sky);
+
+// Feathered shafts of light, drawn without a shadow map or postprocessing.
+function sunbeam(high,low,width,alpha) {
+  const positions=[], colors=[];
+  const strips=[-1,-.73,-.31,0,.31,.73,1];
+  const levels=[0,.21,.68,1];
+  function point(t,f) {
+    const p=mix(high,low,t);
+    p.x+=width*f*(.34+t);
+    const fade=t===0 || t===1 ? 0 : 1;
+    positions.push(p.x,p.y,p.z);
+    colors.push(1,.87,.42,alpha*fade*(1-abs(f))**2);
+  }
+  for(let i=1;i<levels.length;i++) for(let j=1;j<strips.length;j++) {
+    const a=levels[i-1], b=levels[i], l=strips[j-1], r=strips[j];
+    point(a,l);point(b,l);point(b,r);point(a,l);point(b,r);point(a,r);
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,4));
+  const mat=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,
+    blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false});
+  mat.forceSinglePass=true;
+  scene.add(new THREE.Mesh(geo,mat));
+}
+for(let i=0;i<12;i++) {
+  const x=random(-4,3.7), z=random(-9,1);
+  sunbeam(V(x+6,9,z-2),V(x,-.2,z),random(.22,1.22),random(.048,.145));
+}
+const dust=[];
+for(let i=0;i<480;i++) dust.push(random(-10,10),random(.25,6),random(-12,11));
+const dustGeo=new THREE.BufferGeometry();
+dustGeo.setAttribute('position',new THREE.Float32BufferAttribute(dust,3));
+scene.add(new THREE.Points(dustGeo,new THREE.PointsMaterial({
+  color:0xfff5af, size:.021, transparent:true, opacity:.78, depthWrite:false
+})));
+
+function toggle(id,active,label) {
+  const button=$(id);
+  button.setAttribute('aria-pressed',String(active));
+  button.setAttribute('aria-label',label);
+  button.title=label;
+}
+$('full').hidden=!document.fullscreenEnabled;
+$('full').onclick=()=>document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+document.addEventListener('fullscreenchange',()=>{
+  const full=Boolean(document.fullscreenElement);
+  toggle('full',full,full?'Exit fullscreen':'Enter fullscreen');
+});
+
+// Optional synthesized forest ambience. No audio files or autoplay.
+let audio, chirps;
+function forestSounds() {
+  audio=new AudioContext();
+  const buffer=audio.createBuffer(1,audio.sampleRate*5,audio.sampleRate);
+  const samples=buffer.getChannelData(0);
+  for(let i=0;i<samples.length;i++) samples[i]=random(-.08,.08);
+  const breeze=audio.createBufferSource(), filter=audio.createBiquadFilter();
+  breeze.buffer=buffer; breeze.loop=true; filter.frequency.value=640;
+  breeze.connect(filter).connect(audio.destination); breeze.start();
+}
+function birds() {
+  const pitch=random(1300,2600);
+  for(let i=0;i<3;i++) {
+    const t=audio.currentTime+i*.16, voice=audio.createOscillator(), gain=audio.createGain();
+    voice.frequency.setValueAtTime(pitch+i*110,t);
+    voice.frequency.exponentialRampToValueAtTime(pitch*1.4,t+.065);
+    voice.frequency.exponentialRampToValueAtTime(pitch*.97,t+.136);
+    gain.gain.setValueAtTime(0,t);
+    gain.gain.linearRampToValueAtTime(.014,t+.032);
+    gain.gain.linearRampToValueAtTime(0,t+.14);
+    voice.connect(gain).connect(audio.destination); voice.start(t); voice.stop(t+.15);
+  }
+  chirps=setTimeout(birds,random(2700,7600));
+}
+$('sound').onclick=async()=>{
+  const enable=$('sound').getAttribute('aria-pressed')==='false';
+  if(!audio) forestSounds();
+  clearTimeout(chirps);
+  if(enable) { await audio.resume(); birds(); }
+  else await audio.suspend();
+  toggle('sound',enable,enable?'Mute jungle sounds':'Enable jungle sounds');
+};
+
+// Each row runs west to east. One square spans three 32 m forest patches.
+const atlas = [
+  'Cloud Gate|ruin','Orchid Pass|garden','Tin Roof|hut','Springhead|pool','Whitewater Falls|falls','East Lookout|tower','Kite Point|mast',
+  'Bat Ridge|rock','Slate Quarry|rock','Wind Shrine|ruin','Helipad|pad','High Ford|bridge','Sunken Ruins|ruin','Cedar Watch|tower',
+  'Blue Grotto|pool','Echo Cave|cave','Moss Garden|garden','Ranger Station|hut','Otter Bend|pool','Bell Court|ruin','Orchard|garden',
+  'West Signal|mast','Split Boulder|rock','Fig Hollow|garden','Flight 612|plane','Jade River|bridge','Weaver Camp|hut','East Signal|mast',
+  'Old Mill|hut','Stone Steps|ruin','Resin Grove|garden','South Cache|box','Reed Bank|pool','Heron Marsh|garden','Salt Cliffs|rock',
+  'Survey Post|tower','Fern Basin|pool','Weather Hut|hut','Fallen Giant|log','Boat Landing|bridge','Palm House|hut','Sea Arch|ruin',
+  'Storm Point|mast','Red Bluff|rock','South Lookout|tower','Lily Spring|pool','River Mouth|bridge','Coast Depot|box','Beacon Hill|mast'
+].map((s,id)=>{
+  const [name,kind]=s.split('|');
+  return {name,kind,id,x:(id%7-3)*96,z:(floor(id/7)-3)*96};
+});
+const mainTitles=['Smoke above the trees','The blue trail','The mirror road','The red tide book','Three towers','The fourth knock'];
+// [site, action, field note, supplies consumed, field puzzle]. Equipment stays in the pack.
+const stories=[
+ [
+  [24,'Play the orange flight recorder','Flight recorder · 07:41. Mara’s voice cuts through the static. “Ren, the nose section’s in the river. I can walk. Light a fire by the tail so I know you’re out.” The recorder pouch holds three stones and a cargo scanner.'],
+  [24,'Build a campfire near the wreck','The smoke clears the canopy. A mirror flashes back from the river. Three short flashes. I answer once with the recorder lid. Rain starts spotting the paper map. I need a dry place to open it.'],
+  [24,'Build a shelter near the wreck','The map peels open under the shelter. Mara marked the ranger trail with stars and circled a red cargo net at South Cache. Our spare radio! I spot a red trail bike by the wreck. I buckle the helmet and test the brakes.'],
+  [31,'Ride the ranger trail','I park at South Cache and open the red net. The radio is crushed. Then my scanner chirps. The luggage tags still work! If I track their signal, I can match them to the cases at Fig Hollow.'],
+  [23,'Match the luggage tags','Mara packed a ranger’s key and my old headphones. She knew I’d recognise the three knocks. A tag on the key gives the address of the ranger station.',{},'pairs'],
+  [17,'Read the ranger log','A note in the ranger log reads, “Kit Imani missed the last boat. Waiting at the high pad for Flight 612.” He’s still out there. The only chart of the flooded crossings hangs at Weaver Camp.'],
+  [26,'Salvage the river chart','I fix the leaking roof and unroll the chart. An old hand line connects the helipad to Jade River. I need a flask before I leave the crossing.',{leaves:8,cord:2}],
+  [25,'Fill a flask at the crossing','There’s orange tape around the bridge post. Mara uses it to seal our field cases. One of them is still sending a pulse downstream, near Reed Bank.',{flask:1}],
+  [32,'Stabilise the floating case','I lash the case to a float. The lamp inside is dead, but its memory card is dry. There’s a charging socket at Boat Landing.',{sticks:6,cord:2}],
+  [39,'Restore the case lights','Mara’s recording plays. “I saw your smoke. Kit’s calling from upriver. I’m going after him. Follow the white cuts in the fallen tree.” She sounds out of breath.',{},'switch'],
+  [38,'Read the marks on the trunk','The marks show how to bypass the flooded ford. Beside them, a metal tag gives the code for a spare receiver coil. I need it to hear the forecast at Weather Hut.'],
+  [37,'Patch the weather receiver','The forecast says the river will swallow the lower trail. Then I hear Mara. “Ren, I’ve got Kit. The bridge is out. Follow the patrol marks.” I pack the receiver. Its cracked seal won’t last in the rain.',{scrap:4,cord:2},'code']
+ ],
+ [
+  [30,'Collect waterproof resin','The resin quiets the hiss. A patrol number appears under the gasket, along with a three-toed bird. I’ve seen that mark on Split Boulder.',{mallet:1,leaves:6}],
+  [22,'Check the survey marker','The rubbing reveals an arrow. Follow the bird uphill to Moss Garden. The last line warns that the handrail has fallen away.',{leaves:4}],
+  [16,'Bind the broken guide rail','I lash the rail in place. Under a loose post is a list of patrol keys. One still has a live tag. It opens the crossing register at Otter Bend.',{cord:3,sticks:8}],
+  [18,'Decode the patrol box','Two fresh signatures. Mara Venn and Kit Imani. Kit drew a little square beside his name. The key says it means the wire at High Ford has gone dead.',{},'pairs'],
+  [11,'Test the upstream line','The wire carries a faint tapping, too regular for rain. Someone drew the water level at which the upper trail opens. The original scale is at Sunken Ruins.',{scrap:3},'switch'],
+  [12,'Find the flood record','The flood line is a handspan above my head. If the water is still climbing, the pair could be cut off. I can check it from East Lookout.'],
+  [5,'Install a rain gauge','Something silver flickers behind Whitewater Falls. Before I try to reach it, I need the missing dial from the gauge at Springhead.',{flask:1,scrap:3,cord:2}],
+  [3,'Reassemble the gauge dial','The needle drops below the mark. The rock shelf at the falls is clear. I’ll need a line to get to that flash of silver.',{},'dial'],
+  [4,'Secure a line at the falls','Mara’s mirror is tied to a vest. Inside the seam is a brass key stamped TIN ROOF. Someone has scratched a tiny bird into the metal.',{cord:5,mallet:1}],
+  [2,'Open the pump shed','The shed holds a map of a dry conduit under the valley. A spillway at Wind Shrine controls the entrance.',{},'code'],
+  [9,'Reset the spillway controls','A hatch slides clear. There’s blue chalk on the ladder. My recorder light barely reaches the first rung. The ranger kept lamp plans at the station.',{resin:3,scrap:4},'switch'],
+  [17,'Find the spare lantern plans','I make a sketch of the lamp. A note suggests mounting a reflector in the quarry to light the route into the cave.'],
+  [8,'Set a reflector in the quarry','In the beam, three blue circles appear on the rock. The last one frames the mouth of Echo Cave.',{lantern:1,stone:8}],
+  [15,'Enter the lit gallery','A message in Mara’s hand. “Taking Kit through the upper tunnel. Follow his blue marks.” The chalk trail forks. Only one branch runs past the blue mineral pool.',{lantern:1}]
+ ],
+ [
+  [14,'Read the coloured strata','A small handprint stains the wet rock. Kit’s fingers left five blue streaks heading toward Bat Ridge. I can hear stones falling up there.',{},'pairs'],
+  [7,'Brace the upper tunnel','Past the new braces I find a scrap of scarf tied to the grate. The air blows toward Cloud Gate.',{sticks:12,cord:4,mallet:1}],
+  [0,'Find the stone wind vane','The vane points south even in a crosswind. A chisel mark on its base matches a boundary stone at Slate Quarry.'],
+  [8,'Excavate the survey seal','A survey seal reads “Imani, river keeper.” Kit’s father drew a line through the posts at Orchid Pass. Something is buried at the end.',{spade:1}],
+  [1,'Align the boundary posts','A coil of copper wire sits in a waxed tin. It should carry enough current to light the second gallery of Echo Cave.',{},'dial'],
+  [15,'Bridge the lamp circuit','The light uncovers a procession carved into the wall. Each person holds a mirror. The first one looks exactly like the tag on Split Boulder.',{scrap:5,resin:3,lantern:1},'switch'],
+  [22,'Decode the procession','The figures pass messages from ridge to ridge. A line of reflected light ends at a water wheel. The old mill must still have the frame.',{},'code'],
+  [28,'Rebuild a mirror frame','As I tip the mirror, the beam catches a metal corner under the water at Fern Basin. A basket could lift it without tearing the pages.',{sticks:12,cord:4,glass:1}],
+  [36,'Recover the sunken ledger','A ledger. The cover is missing and the pages are out of order. Stone Steps has the same numbered cuts as the margins.',{basket:1}],
+  [29,'Sort the ledger pages','Kit’s writing fills the last page. “Dad said he’d wait for my knock. He took the boat radio. I need the mirror facing west.”',{},'pairs'],
+  [21,'Calibrate the west mirror','I send three short flashes. One long reply comes from the southeast. It’s too far to see who answered. Survey Post has binoculars.',{glass:1},'dial'],
+  [35,'Refit the binocular stand','The lenses show two bedrolls under the eaves of Weather Hut. There’s a drawing pinned to the door.',{mallet:1,stone:10,cord:3}],
+  [37,'Retrieve Kit’s drawing','Kit drew himself and Mara next to a red book. “Dad’s tide book has the boat’s listening channel. Start at South Lookout.” At the bottom he drew three dots and a dash.']
+ ],
+ [
+  [44,'Search the lookout shelves','The shelf is empty. A checkout slip names the coastal survey team, last posted at Storm Point.'],
+  [42,'Recover the southern bearings','I reverse the bearings on a salt-stained card. They lead inland to the mill archive. The key is a tagged metal cylinder.',{},'code'],
+  [28,'Unseal the mill archive','A photograph shows the book in a mail crate on a cart. I recognise the huge fallen tree behind it.',{spade:1,cord:2}],
+  [38,'Repair the field cart','The cart tips upright, spilling a bundle of red route flags. The last one carries a shipping number for River Mouth.',{mallet:1,sticks:10,scrap:5}],
+  [46,'Reorder the shipping cards','The cards show somebody rerouted the crate. A torn label names the sorting room at Palm House.',{},'pairs'],
+  [40,'Restore the sorting table','I prop the table up and read the stamp underneath. The crew buried a waterproof pouch in the salt store before the flood.',{sticks:10,cord:4,stone:5}],
+  [34,'Dig out the red book','At last, the red book. Next to the listening channel is a message. “Kit, our boat is called Kestrel. I’ll keep the radio on.” The facing page lists spares at Coast Depot.',{spade:1}],
+  [47,'Open Imani’s spare parts box','A folded photo slides out of the box. Kit and his dad, both missing a front tooth. On the back, the reef passage is drawn from Sea Arch.',{},'switch'],
+  [41,'Compare the tidal charts','Kestrel can reach the coast at low tide. The last log entry mentions fever at the survey camp. I should pack medicine at Heron Marsh.',{},'dial'],
+  [33,'Pack medicine for the survey camp','The medicine is wrapped. The dispatch label gives the camp’s new address in the orchard.',{salve:3,leaves:8}],
+  [20,'Leave medicine at the orchard','The hammock is empty. I leave the medicine. A cable runs uphill from the camp phone to Cedar Watch.'],
+  [13,'Restore the cabin intercom','“Ren? It’s Mara. We made the helipad. Kit’s with me. Can you reach his dad?” The line goes dead. Bell Court has the plans for the old relay network.',{wire:2,cell:1},'code'],
+  [19,'Locate the old relay plans','Three transmitters can carry a voice over the ridge. Their shared repeater lies under Sunken Ruins. If I can get it running, Kit can talk to his father.']
+ ],
+ [
+  [12,'Excavate the repeater','The repeater is dry inside its stone box. A steel cable at Kite Point feeds the pad intercom. Its survey tag still answers my scanner.',{spade:1,lantern:1}],
+  [6,'Set the northern aerial','I anchor the cable. Through the speaker comes a laugh, followed by a boy counting my footsteps. “I can hear you coming up the hill!”',{wire:3,cord:4},'dial'],
+  [10,'Meet Mara at the pad','Mara pulls me into a hug. Kit turns my recorder over in his hands. “Dad knocks back once. Even when he’s cross.” I promise him the first call. Mara hands me the key to the charging rack at Tin Roof.'],
+  [2,'Rebuild a charging rack','The charging lamps glow. Someone hid the relay call signs in a pattern on the instruments at Wind Shrine.',{cell:2,wire:2,mallet:1},'switch'],
+  [9,'Copy the relay sequence','I copy the sequence into my notebook. West first, then south, then east. Each station needs a charged cell.',{},'pairs'],
+  [21,'Bring West Signal online','West answers with a clear low note. A gust bends the mast. The support cable runs to Survey Post.',{wire:2,cell:1},'code'],
+  [35,'Tension the west support cable','The cable holds. Two towers left. The southern one stands on Storm Point, right in the path of the rain.',{cord:6,resin:4}],
+  [42,'Bring Storm Point online','South answers a little higher. I can also hear water running inside a junction box at Lily Spring. I’ll need its rubber seal.',{wire:2,cell:1},'switch'],
+  [45,'Seal a junction box','The hiss falls away. On the wire I hear a signal from the river repeater. Boat Landing is close enough to tune it by hand.',{resin:6,scrap:5}],
+  [39,'Check the river repeater','Three knocks. A pause. Three more. Kit is testing his end of the line. We need insulation from Weaver Camp before I can close the east circuit.',{},'dial'],
+  [26,'Weave insulation for the east line','The cable is wrapped and the signal holds steady. One last cell for East Signal and all three towers will be talking.',{leaves:14,cord:6}],
+  [27,'Bring East Signal online','“This is Kestrel. I hear you, son. Where are you?” Kit tries to answer, but the signal breaks up. Bell Court has a tuning fork for aligning the three tones.',{wire:3,cell:2},'code'],
+  [19,'Combine the three responses','The tones settle into a chord. I can now send our position through the repeater below the courtyard.',{},'pairs'],
+  [12,'Start the courtyard repeater','“We have your position,” Kit’s dad says. “I can’t see the gap in the reef.” We need a light high enough to guide his launch. I’ll check the clouds at East Lookout.',{cell:2,wire:2},'switch']
+ ],
+ [
+  [5,'Read the cloud ceiling','The clouds are too low for a signal from the air. Mara has a plan for using the old hilltop beacon instead. She’s waiting at the pad.'],
+  [10,'Collect Mara’s signal plan','Mara unfolds a sketch. “You light up the coast. Kit and I will mark the way back.” First I need a tagged panel from the falls to make the beacon shine.'],
+  [4,'Salvage a polished panel','The mirror catches a strip of sky. Floating signs at Otter Bend will show the pair which branch of the river to follow.',{glass:2,cord:3}],
+  [18,'Repair the floating direction signs','A little paper boat sails by. Kit has written HOME across its bow. I need our flight number plate to identify us to the rescue crew.',{sticks:12,cord:3,resin:3}],
+  [24,'Retrieve Flight 612’s plate','The old plate comes away in my hand. It still smells of rain and hot metal. A coat of resin should keep the stamped letters legible.',{mallet:1},'code'],
+  [30,'Waterproof the identity plate','I seal the plate and pack it away. The long glass at South Lookout should give me a clear view of Kestrel.',{resin:6,leaves:8}],
+  [44,'Plot a clear route to sea','A white ship sits beyond the breakers. I can see people on its deck. They need a weather report from the hut before they can lower a launch.',{},'dial'],
+  [37,'Send the weather report','“Copy that, Six. We’re putting a boat in the water.” I have just enough time to pack food and water for three at Lily Spring.',{cell:1},'switch'],
+  [45,'Pack supplies for three','Three packs ready. I tie mine with the last piece of orange tape. Time to set the markers at River Mouth.',{meal:4,water:3,salve:2}],
+  [46,'Set the river markers','Three flashes from upstream. Mara and Kit are across. I need to check the tide against the chart at Sea Arch.',{glass:1,cord:3},'pairs'],
+  [41,'Check the reef passage','Two white rocks rise above the water. The launch can pass between them if I point a beam down from Salt Cliffs.',{},'code'],
+  [34,'Raise the coastal reflector','I aim the reflector. A bright line cuts through the spray. All I need now is the transmitter housing from Coast Depot.',{glass:2,wire:2,sticks:14}],
+  [47,'Finish the rescue transmitter','The test lamp turns green. I slip the red book into my pack. There are two figures waiting beside the mirror on Beacon Hill.',{radio:1},'switch'],
+  [48,'Aim the hilltop beacon','Mara steadies the mirror. Kit stands on my boots so he can reach the radio. “You promised,” he says. I hold out the microphone.',{cell:2,glass:1},'dial'],
+  [48,'Give Kit the microphone','Kit knocks three times. One knock comes back, this time against the hull below us. His father is standing in the bow. I leave the recorder running as we climb aboard. The last sound on the tape is all four of us laughing.']
+ ]
+];
+const story=stories.flatMap((rows,ch)=>rows.map(([site,action,note,cost={},puzzle],i)=>
+  ({site,action,note,cost,puzzle,ch,i,total:rows.length})));
+// Short, spoiler-safe chapter summaries. The previous field entry supplies the current lead.
+const chapters=[
+ ['Smoke above the trees','Find Mara and pick up Kit before the river cuts off the trails.','Mara and I flew in for Kit Imani, the last boy waiting for evacuation. Our plane broke apart over the trees. I woke up by the tail.'],
+ ['The blue trail','Follow Mara and Kit to high ground.','Mara reached Kit, but the lower bridge washed away. The patrol left a route through the hills. I need to find it before the next swell.'],
+ ['The mirror road','Trace the pair through the cave and get an answer from them.','Kit marked the tunnel in blue chalk. We can still reach each other with our three-knock signal if I can find a way to send it across the ridge.'],
+ ['The red tide book','Recover the radio channel for Kit’s father.','Kit’s drawing led me to his father’s tide book. It holds the channel we need to call the boat, but the survey archives were moved during the flood.'],
+ ['Three towers','Reconnect the valley so Kit can reach his father.','Mara and Kit are at the helipad. We know the boat’s name, Kestrel, and its listening channel. Three old towers can carry our voices over the ridge.'],
+ ['The fourth knock','Guide Kestrel’s launch through the reef and bring all three of us home.','Kit’s father heard us. He needs a line of light through the reef. Mara will guide Kit along the river while I bring the beacon back to life.']
+];
+const opening=[
+ ['Flight 612   /   06:12','The last pickup','I’m Ren, a field recordist. My pilot Mara and I are flying back for Kit, the last boy in the valley. The flood cut him off from his dad’s evacuation boat. I promised we’d bring him home.','Tune the radio'],
+ ['Cockpit radio   /   06:19','Three knocks','Three taps on the radio. Then a boy’s voice. “Dad? Are you there?” I know this game. Kit knocks three times. His dad always answers with one. A gust throws us sideways.','Knock back once'],
+ ['Jade Valley   /   08:00','Where’s Mara?','The wing hit the trees. I woke beside the tail, still holding my microphone. The cockpit is gone. Six metres ahead, the orange recorder is blinking. It might tell me where Mara landed.','Walk to the recorder']
+];
+const ending=[
+ ['Beacon Hill   /   Channel open','The fourth knock','Kit taps the microphone three times. A single knock comes back from below the rocks. He drops the radio and runs.','Follow Kit'],
+ ['Kestrel   /   Homeward','Keep this one','His father meets him knee-deep in the surf. On the boat, Mara asks if I’m still recording. I go to switch it off. Kit catches my sleeve. “Can we keep this one?”','Return to the valley']
+];
+const smokeReply=[
+ ['Jade River   /   Across the canopy','Someone saw the smoke','A pinprick of light appears above the river. Three flashes, a pause, then three again. Mara keeps a little mirror stitched inside her vest. She made it.','Flash the lid once'],
+ ['Flight 612   /   The wreck','Message received','The light stops. Mara knows I’m alive. Now I need to find the route she took. Rain is soaking our map, and the ink has started to run.','Plan a shelter']
+];
+const reunion=[
+ ['Helipad   /   Mara','There you are','“I kept turning back for you, Ren. Then I’d hear him knocking on that wire.” Mara pulls me close. There’s a small hand tugging my sleeve.','Hand Kit the recorder'],
+ ['Helipad   /   Kit','A promise','“Can I make the first call? He’ll know it’s me.” I nod. Mara spreads the tower map between us. First we need the charging rack at Tin Roof.','Promise him the first call']
+];
+const lastCall=[
+ ['Beacon Hill   /   Kit','Your turn','The mirror throws a stripe of light across the water. Kit looks up at me. “Can he hear us now?” I kneel and pass him the radio.','Hold the channel open']
+];
+const sideQuests=[
+ ['A softer landing','Line a nest and nurse a fallen macaw back to flight.','Foraging yields extra fruit.',[
+  [23,'Find the grounded macaw'],[16,'Collect soft moss',{leaves:8}],[1,'Prepare a sling',{cord:3}],[23,'Treat the wing',{salve:2,fruit:4}],[20,'Release the macaw at the orchard']]],
+ ['Letters home','Recover the mail scattered in the crash.','+8 scrap and 3 meals',[
+  [31,'Find the postbag'],[38,'Search under the trunk',{spade:1}],[39,'Sort the wet envelopes',{},'pairs'],[32,'Dry them on the bank'],[24,'Store the letters',{resin:3}]]],
+ ['Three roofs','Build a chain of shelters for future travellers.','Rest also restores food.',[
+  [17,'Build a shelter at the ranger station'],[28,'Build a shelter at the mill'],[40,'Build a shelter by Palm House']]],
+ ['Otter crossing','Clear the old net from the river and mark a safe crossing.','Swimming no longer slows you.',[
+  [18,'Find the trapped otter'],[25,'Repair the recovery basket',{basket:1,cord:3}],[11,'Open the upstream sluice',{},'switch'],[18,'Lift the net',{sticks:8}],[32,'Mark a safe den',{stone:10}]]],
+ ['The green ledger','Catalogue medicinal plants in five habitats.','Salves restore more health.',[
+  [30,'Record the resin tree'],[36,'Collect fern samples',{leaves:6}],[14,'Match the blue moss',{},'pairs'],[3,'Study spring orchids'],[16,'Press the specimens',{herb:6}]]],
+ ['Stone choir','Reconstruct the pilgrim route through the ruins.','3 mirrors and 4 wires',[
+  [29,'Trace the carving'],[0,'Tune the stone chimes',{},'dial'],[9,'Read the names',{},'code'],[12,'Pair the inscriptions',{},'pairs'],[19,'Restore the bell',{wire:2}]]],
+ ['Rainkeepers','Return drinking water to the forest camps.','Drinking restores extra thirst.',[
+  [2,'Build a rain catcher at Tin Roof'],[37,'Build a rain catcher at Weather Hut'],[26,'Build a rain catcher at Weaver Camp']]],
+ ['A boy’s compass','Find Kit’s lost keepsake and bring it to him.','Sprint uses less stamina.',[
+  [10,'Read Kit’s wish list'],[4,'Search behind the falls'],[15,'Check the lantern hook',{lantern:1}],[8,'Dig up the compass',{spade:1}],[10,'Return the compass']]],
+ ['The beacon trail','Light three distant campfires and chart the coast.','Campfires cook two meals at once.',[
+  [42,'Build a campfire at Storm Point'],[46,'Build a campfire at River Mouth'],[48,'Build a campfire on Beacon Hill'],[41,'Align the three fires',{},'dial']]],
+ ['A hungry family','Stock three field pantries for stranded travellers.','Hunger drains more slowly.',[
+  [20,'Pack a fruit basket',{basket:1,fruit:10}],[33,'Stock the marsh pantry',{meal:3}],[35,'Supply the survey team',{water:3,meal:3}],[2,'Fill the pump shed cupboard',{meal:3,fruit:4}]]],
+ ['The long view','Recover panorama plates from the four watchtowers.','+4 cells and a mirror',[
+  [5,'Remove the lens cap'],[13,'Repair the camera',{glass:1}], [44,'Take a southern reading',{},'dial'],[35,'Take a western reading',{},'code'],[17,'Assemble the panorama',{},'pairs']]],
+ ['After the storm','Fix the three backup weather stations.','Thirst drains more slowly.',[
+  [37,'Collect the fault log'],[6,'Replace the northern sensor',{cell:1,wire:2},'switch'],[21,'Align the western sensor',{wire:1},'dial'],[27,'Test the east sensor',{cell:2},'code'],[37,'Upload the readings',{},'switch']]]
+].map(([title,summary,reward,steps])=>({title,summary,reward,steps:steps.map(([site,action,cost={},puzzle])=>({site,action,cost,puzzle}))}));
+
+
+// Survival state. Only plain data is persisted. The forest regenerates from its seed.
+const names={sticks:'Sticks',stone:'Stones',leaves:'Leaves',fruit:'Fruit',herb:'Herbs',resin:'Resin',scrap:'Scrap',water:'Water',
+  cord:'Cord',flask:'Flask',mallet:'Mallet',lantern:'Lantern',basket:'Basket',spade:'Spade',meal:'Meal',salve:'Salve',
+  fire:'Campfire',tent:'Shelter',catcher:'Rain catcher',glass:'Mirror',wire:'Wire',cell:'Cell',radio:'Transmitter'};
+const tools=['mallet','flask','lantern','basket','spade'];
+const structures=['fire','tent','catcher'];
+const recipes={
+  fire:[{sticks:4,stone:3},'Build here to cook and warm up.'],
+  tent:[{sticks:6,leaves:6,cord:1},'Build a checkpoint and rest until dawn.'],
+  cord:[{leaves:3},'Twist leaves into binding fibre.'],
+  flask:[{scrap:2,resin:1},'Fill up to 8 portions at water sources.'],
+  mallet:[{sticks:3,stone:4,cord:1},'Collect extra stone and scrap.'],
+  basket:[{sticks:5,cord:3},'Harvest extra fruit, herbs and leaves.'],
+  spade:[{sticks:4,scrap:3,cord:2},'Excavate caches and extract more resin.'],
+  lantern:[{sticks:3,resin:4,scrap:3},'Lights the way after sunset.'],
+  meal:[{fruit:2,herb:1},'Cook at a campfire. Restores 60 food.'],
+  salve:[{herb:2,leaves:3},'Heal injuries in the pack.'],
+  catcher:[{sticks:7,leaves:8,cord:2,scrap:2},'Build a permanent drinking water source.'],
+  glass:[{stone:5,resin:2},'Polish a reflector by a campfire.'],
+  wire:[{scrap:2,resin:1},'Form an insulated conductor.'],
+  cell:[{scrap:3,fruit:2,wire:1},'Make a power cell at a campfire.'],
+  radio:[{cell:3,wire:4,glass:1,scrap:6},'Build the rescue transmitter.']
+};
+// Signals are tied to particular chapters and tasks, separate from optional caches.
+// Names and offsets describe the lost object relative to the hand-in site.
+const searches=[
+  [0,4,'luggage tags',-59,-37],[0,8,'floating case',-5,67],[0,11,'receiver coil',-76,32],
+  [1,3,'patrol key',65,41],[1,7,'water gauge',-80,47],[1,12,'reflector mount',-41,76],
+  [2,1,'timber braces',54,-61],[2,6,'first mirror',-85,48],[2,9,'ledger cover',65,-52],
+  [3,2,'archive cylinder',44,-89],[3,6,'survey pouch',-64,58],[3,11,'spare microphone',-51,-84],
+  [4,1,'kite cable',-69,53],[4,8,'junction seal',-89,-41],[4,12,'tuning fork',-79,-49],
+  [5,2,'polished panel',-82,75],[5,6,'navigation glass',92,-59],[5,12,'transmitter housing',-61,-73]
+];
+for(const [ch,i,name,dx,dz] of searches){
+  const t=story.find(o=>o.ch===ch&&o.i===i), site=atlas[t.site];
+  t.signal={name,x:site.x+dx,z:site.z+dz};
+}
+const slot='canopy.lostSignal.release1';
+const initial=()=>({
+  pos:[0,6],yaw:-.075,pitch:-.065,health:100,hunger:88,thirst:85,stamina:100,
+  time:8,seconds:0,step:0,side:sideQuests.map(()=>0),tracked:-1,inv:{fruit:2,water:2},
+  camp:[],harvest:{},visited:[24],stamps:[],puzzles:{},respawns:0,finished:false,checkpoint:[0,6],
+  readings:[],foundSignal:false,prologue:false,ride:null,bestStars:0
+});
+let state=initial(), storageOK=true;
+try {
+  const saved=JSON.parse(localStorage.getItem(slot));
+  if(saved?.side?.length===sideQuests.length && saved.inv && saved.pos) state={...state,...saved};
+} catch { storageOK=false; }
+const player=camera.position;
+function restorePose() {
+  player.set(state.pos[0],1.55,state.pos[1]);
+  camera.rotation.y=state.yaw;
+  camera.rotation.x=state.pitch;
+}
+restorePose();
+function save(){
+  state.pos=[player.x,player.z]; state.yaw=camera.rotation.y; state.pitch=camera.rotation.x;
+  try { localStorage.setItem(slot,JSON.stringify(state)); storageOK=true; }
+  catch { storageOK=false; }
+}
+const qty=id=>state.inv[id]||0;
+const give=(id,n)=>state.inv[id]=max(0,qty(id)+n);
+const afford=cost=>Object.entries(cost).every(([id,n])=>qty(id)>=n);
+function spend(cost) {
+  for(const [id,n] of Object.entries(cost)) if(!tools.includes(id)) give(id,-n);
+}
+const dist=(a,b=player)=>Math.hypot(a.x-b.x,a.z-b.z);
+const loc=(x,z)=>({x,z});
+const done=i=>state.side[i]>=sideQuests[i].steps.length;
+const task=()=>state.tracked<0 ? story[state.step] : sideQuests[state.tracked].steps[state.side[state.tracked]];
+const destination=()=>atlas[task()?.site];
+const signal=()=>!state.foundSignal && state.tracked===-1 ? task()?.signal : null;
+function scan(){
+  const s=signal();
+  if(!s) {tell('No missing equipment on the tracked objective.');return;}
+  if(state.readings.length>=3){ tell('Signal located. Follow the gold marker.');return; }
+  if(state.readings.some(o=>dist(o)<24)){ tell('Move at least 24 m from each reading.');return; }
+  const reading={x:player.x,z:player.z,r:dist(s)};
+  state.readings.push(reading);
+  if(state.readings.length===3) state.pin=null;
+  tell(state.readings.length===3?'Location fixed · Follow the gold marker':Math.round(reading.r)+' m · Check the map and move 24 m to scan again');
+  save();updateHud();
+}
+function recoverSignal(){
+  if(!signal()||dist(signal())>5) return;
+  tell('Recovered · '+signal().name);
+  state.foundSignal=true; state.pin=null; state.readings=[];
+  save();redraw();
+}
+const nearCamp=(id,d=6)=>state.camp.some(o=>o.id===id && dist(o)<d);
+const needsBuild=t=>t?.action.startsWith('Build a ') ? (t.action.includes('shelter')?'tent':t.action.includes('campfire')?'fire':'catcher') : null;
+function built(t) {
+  return !needsBuild(t) || state.camp.some(o=>o.id===needsBuild(t) && dist(o,atlas[t.site])<=12);
+}
+const waterAt=z=>91+sin(z*.052)*2.4;
+const inRiver=(x,z)=>z>=-291 && abs(x-waterAt(z))<2.9;
+const ford=(x,z)=>abs(x-91)<8 && abs(z-Math.round(z/96)*96)<2.2;
+const icons={
+ Find:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6M6 10a4 4 0 0 1 4-4',
+ Use:'M7 12V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7q0 7-6 7h-1q-3 0-5-3l-4-6q-1-3 2-2l2 2',
+ Craft:'m3 7 7-5 6 1-4 3 3 4-4 3-3-4-3 1ZM14 12l7 8-3 2-7-9',
+ Scan:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5m0-3h18',
+ Gather:'M2 10h20l-3 10H5L2 10Zm5 0 4-7m6 7-4-7m-3 11v3m4-3v3',
+ Ride:'M9 16a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm14 0a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM5 16l4-8h7l-4 8H5m4-8 3 8m7 0-4-12h-3M7 6h4',
+ Drink:'M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0C19 11 15 7 12 2ZM8 15q0 3 3 3',
+ Rest:'M3 17h18M3 20V6m18 14v-7q0-3-3-3h-7v7M5 13h4v-3H5z',
+ health:'M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z',
+ hunger:'M4 3v6q0 4 4 4t4-4V3M8 3v18M20 21V3q-5 3-4 11h4',
+ thirst:'M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0C19 11 15 7 12 2Z',
+ stamina:'M14 2 4 14h7l-1 8 10-12h-7Z',
+ Pack:'M9 6V4q0-3 6-1v3M5 21h14a2 2 0 0 0 2-2v-7q0-6-6-6H9q-6 0-6 6v7a2 2 0 0 0 2 2ZM7 21v-7h10v7M10 10h4',
+ Map:'m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15M15 6v15',
+ Journal:'M5 19V4q0-1 2-1h12v18H7a2 2 0 0 1 0-4h12M9 8h6M9 11h4',
+ sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
+ moon:'M20 16A10 10 0 0 1 8 3a10 10 0 1 0 12 13Z'
+};
+const icon=id=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[id]+'"/></svg>';
+function labelButton(id,label,symbol=label){
+  const b=$(id);
+  if(b.dataset.label===label)return;
+  b.dataset.label=label;b.setAttribute('aria-label',label);
+  b.innerHTML=icon(symbol)+'<span>'+label+'</span>';
+}
+labelButton('pedal','Pedal','Ride');
+const stats=['health','hunger','thirst','stamina'];
+$('vitals').innerHTML=stats.map((id,i)=>'<div class="gauge" id="'+id+'" style="--tone:'+['#ff8375','#ffd179','#70d8fa','#d4fa8b'][i]+'"><div>'+icon(id)+'</div></div>').join('');
+$('actions').innerHTML=['Pack','Journal','Map'].map((name,i)=>'<button data-open="'+name+'" title="'+name+'">'+icon(name)+'<span>'+name+'</span><kbd>'+['I','J','M'][i]+'</kbd></button>').join('');
+$('course').innerHTML='<span></span>'.repeat(25);
+let toastTime;
+function tell(text){
+  $('toast').textContent=text;
+  clearTimeout(toastTime);
+  toastTime=setTimeout(()=>$('toast').textContent='',3600);
+}
+
+// Only nearby forest patches are attached to the scene. Their buffers are shared.
+const terrain=[], homeColliders=obstacles.splice(0);
+function hash(i,j,s=0) {
+  let v=Math.imul(i+917,374761393)+Math.imul(j+131,668265263)+s*1337;
+  v=Math.imul(v^(v>>>13),1274126177);
+  return ((v^(v>>>16))>>>0)/4294967296;
+}
+const trail=(x,z)=>min(edge(x,z),edge(z,x));
+for(let type=0;type<7;type++) {
+  const group=new THREE.Group(), river=type===6, clearing=type>=5;
+  seed=2837+type*163;
+  shade.fill(1);
+  const space=(x,z)=>trail(x,z)>.85 && (!clearing || Math.hypot(x,z)>7) && (!river || x>2 || x< -12);
+  for(let i=0;i<105;i++) {
+    const x=random(-15.65,15.65), z=random(-15.65,15.65);
+    if(!space(x,z)||obstacles.some(o=>(x-o.x)**2+(z-o.z)**2<8)) continue;
+    tree(x,z,random(.23,.62),random(7,11.2));
+  }
+  for(let i=0;i<44;i++) {
+    const x=random(-15,15),z=random(-15,15);
+    if(space(x,z)) rock(x,z,random(.36,1.27));
+  }
+  for(let i=0;i<320;i++){
+    const x=random(-16,16),z=random(-16,16);
+    if(!space(x,z)) continue;
+    const s=random(.4,1.55);
+    if(i<108) plant(x,z,s,pick(['dark','lime','dark','flower']));
+    else {
+      tile(x,z); shadow(V(x,0,z),s,.5);
+      mound(V(x,s*.29,z),s,s*.49,s*.85,paint(pick(cool)),paint(pick(greens)),5);
+    }
+  }
+  for(let i=0;i<800;i++) {
+    let z=random(-16,16), x=pathX(z)+pick([-1,1])*random(1.32,2.85);
+    if(i%2) [x,z]=[z,x];
+    if(river && x<1 && x> -11) continue;
+    tile(x,z);
+    const p=V(x,0,z);
+    if(i%12===0) bush(p,random(.3,.84),i%24===0,6);
+    else for(let j=0;j<5;j++) tri(p,radial(p,j,.069),radial(p,j+1,.19,random(.1,.42)),paint(pick(greens)),1,true);
+  }
+  finishTiles(group);
+  group.add(buildGround(true));
+  terrain.push({group,solids:obstacles.splice(0)});
+}
+
+// Compact models use the same baked triangle batches as the forest.
+function block(x,y,z,w,h,d,color,angle=0) {
+  const c=paint(color);
+  const corners=[[-1,-1],[-1,1],[1,1],[1,-1]].map(([i,j])=>
+    V(x+i*w*.5*cos(angle)-j*d*.5*sin(angle),y-h*.5,z+j*d*.5*cos(angle)+i*w*.5*sin(angle)));
+  const upper=corners.map(p=>p.clone().setY(y+h*.5));
+  quad(...upper,c); quad(...corners,c,.5);
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4;
+    quad(corners[i],corners[j],upper[j],upper[i],c,.88);
+  }
+}
+function model(draw) {
+  tile(0,0);
+  draw();
+  const group=new THREE.Group();
+  finishTiles(group);
+  return group;
+}
+// Two original figurines for the helipad encounter and the final transmission.
+function survivor(child,holding){
+  const skin=child?0x985633:0xba7850, hair=0x302129, cloth=child?0xf8bf40:0xda5425;
+  const dark=0x24404a, cream=0xffe8b0;
+  const limb=(p,q,r,s,color)=>stem(p,q,r,s,paint(color,1.28),8);
+  const shape=(x,y,z,w,h,d,color)=>mound(V(x,y,z),w,h,d,paint(color,1.2),paint(color,1.25),10);
+  for(const sign of [-1,1]){
+    const x=.126*sign;
+    block(x,.1,.045,.195,.16,.34,0x352e2c);
+    limb(V(x,.14,0),V(x,.85,0),.091,.138,dark);
+    block(x,.19,0,.193,.078,.21,0x445a55);
+    const hand=holding?V(sign*.192,.93,.29):V(sign*.36,.781,.086);
+    const elbow=V(sign*.366,1.01,.079);
+    limb(V(sign*.21,1.31,0),elbow,.122,.095,cloth);
+    limb(elbow,hand,.082,.07,skin);
+    shape(hand.x,hand.y,hand.z,.084,.1,.082,skin);
+  }
+  limb(V(0,.75,0),V(0,1.29,0),.267,.314,cloth);
+  shape(0,1.3,0,.309,.118,.316,cloth);
+  block(0,1.04,.302,.024,.56,.048,dark);
+  if(holding){
+    block(0,.938,.316,.312,.185,.116,dark);
+    block(-.06,.966,.38,.118,.05,.022,0x88d4c8);
+    block(.077,.944,.38,.042,.042,.022,0xf96223);
+  }
+  limb(V(0,1.27,0),V(0,1.55,0),.105,.107,skin);
+  const f=child?1.16:1;
+  // Even rings keep eyes and hair clear of the cheeks.
+  function faceRing(y,w,d,z,c,prev){
+    const ring=Array.from({length:12},(_,i)=>{
+      const a=(i+.5)*PI/6;
+      return V(w*f*sin(a),y,z+d*f*cos(a));
+    });
+    if(prev)for(let i=0;i<12;i++){
+      const j=(i+1)%12;
+      quad(prev[i],prev[j],ring[j],ring[i],paint(c,1.55),1,true);
+    }
+    return ring;
+  }
+  let layer=faceRing(1.377,.099,.113,.022,skin);
+  layer=faceRing(1.465,.184,.188,.018,skin,layer);
+  layer=faceRing(1.56,.222,.218,.018,skin,layer);
+  layer=faceRing(1.73,.218,.214,.015,skin,layer);
+  layer=faceRing(1.747,.229,.224,.014,hair,layer);
+  faceRing(1.856,.165,.164,0,hair,layer);
+  shape(0,1.71,-.077,.228*f,.215,.193*f,hair);
+  for(const sign of [-1,1]){
+    const x=.085*sign*f;
+    shape(.205*sign*f,1.6,.015,.05,.072,.052,skin);
+    block(x,1.619,.216*f,.032,.044,.022,0x1d2025);
+    block(x-.005,1.63,.229*f,.008,.009,.004,cream);
+    block(x,1.675,.213*f,.062,.014,.027,hair);
+    limb(V(sign*.001,1.505,.214*f),V(sign*.051,1.519,.218*f),.008,.007,0x5c2424);
+    block(sign*.182,1.27,.24,.055,.27,.06,0x263c3b);
+    if(!child) shape(.205*sign,1.661,-.02,.077,.129,.155,hair);
+  }
+  shape(0,1.563,.229*f,.025,.032,.031,skin);
+  if(child){
+    for(let i=0;i<10;i++)shape(.19*cos(i*.63),1.848+.021*cos(i*3),.146*sin(i*.63),.111,.106,.12,hair);
+    block(0,1.357,.031,.436,.079,.41,0x227887);
+  } else {
+    shape(0,1.7,-.212,.166,.183,.18,hair);
+    block(0,1.77,.15,.512,.057,.363,dark);
+    shape(0,1.832,0,.259,.155,.244,dark);
+    block(0,1.85,.226,.109,.046,.025,cream);
+    block(0,1.37,.039,.376,.07,.39,0xefd06c);
+  }
+}
+function prop(kind) {
+  if(kind==='Mara'||kind==='Kit'||kind==='KitRadio'){survivor(kind!=='Mara',kind==='KitRadio');return;}
+  const wood=0x935338, bark=0x5b3924, blue=0x1a4147, white=0xeeeece, orange=0xf57522;
+  const post=(x,z,h)=>block(x,h/2,z,.2,h,.2,wood);
+  const stone=(x,z,h,w=1)=>mound(V(x,h*.32,z),w,h*.78,w,paint(0x636665),paint(0x77883c));
+  const log=(a,b,r=.11)=>stem(a,b,r,r,paint(wood),7);
+  if(kind==='plane') {
+    // Broken passenger fuselage with a torn wing, fin and emergency stripe.
+    const shell=paint(0xf3eed6);
+    const section=(x,y,z,r)=>V(x,y,z);
+    const a=section(-6.7,2.55,-3),b=section(-1.65,1.14,-.6);
+    stem(a,b,.62,1.28,shell,16);
+    stem(b,V(-1.53,1.12,-.54),1.28,1.26,paint(0x292e2b),16);
+    const axis=b.clone().sub(a).normalize();
+    const across=V(-.43,0,.9), up=across.clone().cross(axis).normalize();
+    const hull=(t,f)=>mix(a,b,t).addScaledVector(across,(.66+.66*t)*cos(f)).addScaledVector(up,(.66+.66*t)*sin(f));
+    for(let i=0;i<12;i++) {
+      const u=i/12,v=(i+1)/12;
+      quad(hull(u,-.2),hull(u,.075),hull(v,.075),hull(v,-.2),paint(orange),1.4);
+      if(i%2===0 && i>1) quad(hull(u,.16),hull(u,.54),hull(v,.54),hull(v,.16),paint(blue));
+      tri(b,hull(u,0),hull(v,0),paint(0x263332));
+    }
+    const end=b.clone().addScaledVector(axis,.145);
+    const ring=t=>end.clone().addScaledVector(across,1.26*cos(t)).addScaledVector(up,1.26*sin(t));
+    for(let i=0;i<16;i++) {
+      tri(end,ring(i*PI/8),ring((i+1)*PI/8),paint(i%3?0x283634:0x393e38));
+      log(ring(i*PI/8),ring((i+1)*PI/8),.044);
+    }
+    quad(V(-6.7,2.5,-3),V(-7.5,5.9,-3.2),V(-6.3,5.9,-3.2),V(-4.1,2,-1.7),paint(orange),1.7,true);
+    quad(V(-7.22,4.8,-3.04),V(-7.3,5.16,-3.1),V(-5.83,5.16,-2.93),V(-5.6,4.8,-2.8),shell,1.4,true);
+    block(-3.57,.39,.64,1.8,.19,5.9,0xc4c8b9,-.44);
+    block(-4.8,.4,3.23,1.8,.22,.42,orange,-.44);
+    for(let i=0;i<7;i++) bush(V(-2.8+random(-1,1),.42,random(.3,1.4)),.74,i%2,6);
+  }
+  if(kind==='ruin') {
+    for(const x of [-3,3]) {
+      for(let i=0;i<5;i++) block(x,.5+i,-2,1.4, .955,1.6,i%2?0x818269:0x93967c,.04*i);
+      block(x,5.15,-2,1.8,.45,2,0x91876e);
+      block(x,2.5,-1.16,.68,.68,.14,0xe1aa4c,0);
+      bush(V(x,5.5,-2),1.6,true); vine(V(x+.67,5.5,-.9),3.9);
+    }
+    block(0,5.71,-2,8.8,.77,1.96,0x757964);
+    for(let i=-3;i<=3;i++) block(i,5.74,-.99,.76,.42,.06,0xa2a67d);
+    for(let i=0;i<12;i++) bush(V(random(-4,4),6.09,-2),1.3,true,6);
+  }
+  if(kind==='rock'||kind==='cave'||kind==='falls') {
+    for(let i=-4;i<=4;i++) {
+      const h=random(5,8);
+      stone(i*2,-8,h,2.55);
+      if(abs(i)>1) stone(i*2,-4,random(3,6),2.28);
+    }
+    if(kind==='cave') {
+      for(const x of [-3.8,3.8]) for(let z=1;z>=-5;z-=2) stone(x,z,4.6,2.1);
+      for(let i=-1;i<=1;i++) mound(V(0,4.65,i*2-2),5,1.91,3.45,paint(0x383937),paint(0x618745));
+      block(0,2.2,-5,5,4.5,.3,0x131c24);
+      for(let j=0;j<8;j++) stem(V(random(-2.8,2.8),3.8,random(-4,0)),V(random(-2.6,2.6),2.48,-2),.29,.02,paint(0x525354));
+    }
+    if(kind==='falls') {
+      for(let i=0;i<20;i++) {
+        const x=-7.4+i*.36;
+        block(x,3.28,-2.45+random(-.26,.26),.46,6.55,.61,pick([0xa6eee6,0x70d4d5,0xc3f6ec]));
+        mound(V(x,.19,-1.9),.87,.52,.82,paint(0xc3f6ef));
+      }
+    }
+  }
+  if(kind==='pool'||kind==='falls') {
+    mound(V(-4,-.015,0),4.6,.13,4.25,paint(0x289fa9),paint(0x4fccc5),14);
+    for(let i=0;i<10;i++) stone(-4+4*cos(i),4*sin(i),.6,.72);
+  }
+  if(kind==='bridge') {
+    for(let i=0;i<29;i++) block(-11+i*.44,.125,0,.416,.2,3.9,wood);
+    for(const z of [-1.85,1.85]) {
+      for(let i=-11;i<=1;i+=2) post(i,z,1.2);
+      block(-5,1,z,12,.13,.14,bark);
+    }
+  }
+  if(kind==='tower'||kind==='hut'||kind==='tent') {
+    const h=kind==='tower'?6:kind==='tent'?1.7:2.8;
+    const w=kind==='tent'?1.3:2.7;
+    for(const x of [-w,w]) for(const z of [-w*2,0]) post(x,z,h);
+    if(kind==='tower') {
+      block(0,4,-w,6,.23,6,wood);
+      for(let j=0;j<11;j++) block(w-.4,.32+j*.355,.12,1,.13,.18,bark);
+      for(const x of [-w,w]) log(V(x,0,0),V(-x,4,0));
+    }
+    if(kind==='hut') {
+      for(let j=0;j<8;j++) block(0,j*.345,-w*2,w*2,.32,.21,wood);
+      for(const x of [-w,w]) block(x,1.25,-w,.13,2.5,2*w,wood);
+    }
+    for(const s of [-1,1]) for(let j=0;j<13;j++) {
+      const x=s*(w+.48),z=-w*2-.45+j*(w*2+.9)/13;
+      const c=paint(kind==='tent'?pick(greens):j%2?0xad6032:0x974629);
+      quad(V(0,h+1,z),V(x,h,z),V(x,h,z+.54),V(0,h+1,z+.54),c,1,true);
+    }
+  }
+  if(kind==='mast'||kind==='pad') {
+    if(kind==='pad') {
+      block(0,.023,0,12,.04,12,0x656f68);
+      for(const x of [-1.6,1.6]) block(x,.05,0,.65,.03,6,white);
+      block(0,.07,0,3,.05,.55,white);
+    }
+    for(const x of [-1,1]) stem(V(x,0,-3),V(0,12,-3),.17,.09,paint(white));
+    for(let i=0;i<10;i++) block(0,1+i,-3,2.5-i*.21,.21,.21,orange);
+    block(0,11,-3,5,.16,.23,white);
+    block(0,12,-3,.32,.32,.32,0xff3821);
+  }
+  if(kind==='garden') {
+    for(let i=0;i<60;i++) {
+      const p=radial(V(),i*2.4,random(2.9,6.5));
+      bush(p,random(.65,1.15),true,6);
+      if(i%2) flowers(p,random(.8,1.6));
+    }
+  }
+  if(kind==='log') {
+    stem(V(-6,1,-2),V(6,.8,-2),1.1,.72,paint(bark),10);
+    for(let i=0;i<9;i++) bush(V(random(-5,5),1.7,-2),1.4,i%2);
+  }
+  if(kind==='fire') {
+    for(let i=0;i<10;i++) stone(.63*cos(i*.628),.63*sin(i*.628),.28,.21);
+    for(let i=0;i<7;i++) {
+      log(radial(V(),i,.61),V(0,.32,0),.095);
+      stem(radial(V(0,.15,0),i,.2),V(.12*cos(i),random(.47,1.13),0),.2,.01,paint(i%2?0xff6511:0xffd438,2.5));
+    }
+  }
+  if(kind==='catcher') {
+    for(let i=0;i<6;i++) post(.68*cos(i),.68*sin(i),1.1);
+    stem(V(0,.08,0),V(0,1,0),.35,.82,paint(wood),9);
+    mound(V(0,.96,0),.79,.055,.79,paint(0x37caca));
+  }
+  if(kind==='macaw'||kind==='otter') {
+    const bird=kind==='macaw', fur=paint(bird?0xf04a20:0x885632);
+    mound(V(0,.38,0),.32,.38,bird?.29:.61,fur);
+    mound(V(0,.68,.21),.26,.26,.25,fur);
+    for(const x of [-.105,.105]) block(x,.74,.439,.058,.065,.05,0x181c1c);
+    block(0,.63,.495,.13,.1,.165,bird?0xffc131:0x302019);
+    if(bird) for(const x of [-.27,.27]) mound(V(x,.42,-.05),.15,.18,.38,paint(0x236acf));
+  }
+  if(kind==='box'||kind==='plane') {
+    block(0,.32,0,1,.62,.66,orange);
+    block(0,.6,0,1.06,.13,.71,white);
+    for(const x of [-.33,.33]) block(x,.34,0,.083,.69,.73,blue);
+    block(0,.42,.35,.4,.17,.045,blue);
+    block(0,.42,.38,.19,.05,.02,0x88ffba);
+  }
+}
+
+
+// World streaming, foraging and structures
+const models=new Map();
+function instance(kind,x,z) {
+  if(!models.has(kind)) models.set(kind,model(()=>prop(kind)));
+  const g=models.get(kind).clone();
+  g.position.set(x,0,z);
+  return g;
+}
+// The prologue and final crossing share a hand-built miniature of the valley.
+// One low-poly mesh holds the standing scenery. Only the plane and propeller move.
+function buildValley(){
+  const before=seed;seed=19258;
+  const world=new THREE.Scene(), lens=new THREE.PerspectiveCamera(44,1,.1,240);
+  world.fog=new THREE.FogExp2(0xffd1a3,.0165);
+  const tex=document.createElement('canvas'); tex.width=512;tex.height=512;
+  const ctx=tex.getContext('2d'), skyWash=ctx.createLinearGradient(0,0,0,512);
+  [[0,'#518999'],[.17,'#fbbe88'],[.35,'#ffe4af'],[.8,'#f3946d'],[1,'#195f64']].forEach(([v,c])=>skyWash.addColorStop(v,c));
+  ctx.fillStyle=skyWash;ctx.fillRect(0,0,512,512);
+  const halo=ctx.createRadialGradient(363,94,9,363,94,136);
+  halo.addColorStop(0,'#fffacf');halo.addColorStop(.24,'#ffec9fa1');halo.addColorStop(1,'#ffc57500');
+  ctx.fillStyle=halo;ctx.fillRect(0,0,512,512);
+  const skyTex=new THREE.CanvasTexture(tex); skyTex.colorSpace=THREE.SRGBColorSpace;world.background=skyTex;
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(7.1,60),new THREE.MeshBasicMaterial({color:0xfffbd2,fog:false}));
+  world.add(disc);
+  const landscape=model(()=>{
+    // Faceted ridge lines and cliffs
+    for(let layer=0;layer<5;layer++){
+      const z=-96+layer*16;
+      let prev,foot;
+      for(let i=-20;i<=20;i++){
+        const x=i*5.4, h=(5-layer)*1.25+3.5*sin(i*.86+layer*5)+random(-1,6)-layer*1.8;
+        const q=V(x,h-6*max(0,1-abs(x-16)/25),z+random(-5,4));
+        const base=V(x+random(-4,4),-16,z+8);
+        const color=paint([0x956879,0x62657b,0x405669,0x175360,0x0e4149][layer]);
+        if(prev){tri(prev,foot,q,color,.95,true);tri(q,foot,base,color,.77,true);}
+        prev=q;foot=base;
+      }
+    }
+    // River bends through the trees toward the light
+    const center=z=>3.6+4*sin(z*.22)+2*cos(z*.44)-z*.21;
+    block(0,-12.5,-26,146,1,98,0x346d59);
+    for(let z=-66;z<=20;z+=1.1){
+      const point=(i,t)=>V(center(z+t)+i,-10.6,z+t);
+      quad(point(-3,0),point(3,0),point(3,1.1),point(-3,1.1),paint(0x6bc2c1,random(.7,1)),1,true);
+      const dx=random(-2,2);
+      tri(point(dx-1,0).setY(-10.54),point(dx+1,.1).setY(-10.54),point(dx,.23).setY(-10.54),paint(0xffd38d),1,true);
+    }
+    for(let i=0;i<1560;i++){
+      const z=random(-52,14),x=random(-47,47),bank=abs(x-center(z));
+      if(bank<3.65) continue;
+      const h=-11+min(8,bank*.31)+1.1*cos(x*.57)+1.1*sin(z*.55);
+      const c=paint(pick([0x0c4746,0x195747,0x27614e,0x164748]));
+      mound(V(x,h,z),random(1.45,2.92),random(1.4,3.2),2.42,c,paint(pick([0x4f8145,0x48734b,0x245e50,0x386c55])),6);
+    }
+    for(let j=0;j<25;j++){
+      const x=random(-84,80),z=random(-83,-31),y=random(8.6,18);
+      if(x>0&&x<38&&y<13)continue;
+      for(let i=0;i<5;i++)mound(V(x+i*3,y+sin(i*.85),z),random(5,12),random(.36,1.55),5,paint(0xffac88),paint(0xffe3ab),6);
+    }
+  });
+  world.add(landscape);
+  const plane=model(()=>{
+    const cream=0xfff3c9,red=0xfb4f19,ink=0x143444,steel=0x604948;
+    const rings=[[-3.08,.47,.49,0],[-2.72,.65,.66,0],[-1.95,.69,.7,0],[-1.31,.77,.99,.14],[.55,.73,.92,.14],[1.55,.57,.68,.15],[4.12,.18,.26,.37],[4.5,.07,.12,.4]];
+    const ring=(r,i)=>V(r[0],r[3]+r[2]*sin(i*PI/8),r[1]*cos(i*PI/8));
+    for(let k=1;k<rings.length;k++)for(let i=0;i<16;i++){
+      const r=rings[k-1],q=rings[k];
+      const tint=k===1||k===7||i===15||i===8?red:
+        (k===3&&i>=1&&i<=6)||(k===4&&[0,1,2,5,6,7].includes(i))?ink:cream;
+      quad(ring(r,i),ring(q,i),ring(q,i+1),ring(r,i+1),paint(tint),1.22,true);
+      if(k===1)tri(V(-3.11,0,0),ring(r,i),ring(r,i+1),paint(red),1.3,true);
+    }
+    for(const sign of [-1,1]){
+      const w=(x,y,z)=>V(x,y,z*sign);
+      for(const x of [-1.27,-.53,.04,.58]){
+        stem(w(x,.11,.787),w(x,.52,.742),.036,.038,paint(cream));
+        stem(w(x,.52,.742),w(x,.975,.43),.038,.042,paint(cream));
+      }
+      // High wings with orange tips, struts, tail planes and fixed wheel legs
+      block(-.34,1.12,2.57*sign,1.68,.14,5.17,cream);
+      block(-.34,1.12,5.32*sign,1.68,.145,.43,red);
+      block(-.34,1.12,5.78*sign,1.55,.11,.48,cream);
+      block(-.34,1.12,6.17*sign,1.4,.085,.34,red);
+      block(3.75,.53,1.02*sign,1.12,.11,2.15,cream);
+      block(3.75,.53,2.1*sign,1.05,.115,.32,red);
+      for(const x of [-.93,.31])stem(w(.05,-.47,.53),w(x,1.08,4.16),.046,.046,paint(steel));
+      const axle=w(-1.12,-1.39,1.07);
+      for(const x of [-1.68,-.01])stem(w(x,-.42,.42),axle,.06,.06,paint(steel));
+      const wheel=(a,r)=>w(-1.12+r*cos(a),-1.39+r*sin(a),1.195);
+      for(let i=0;i<12;i++)tri(w(-1.12,-1.39,1.195),wheel(i*PI/6,.31),wheel((i+1)*PI/6,.31),paint(0x172424));
+      stem(w(-1.12,-1.39,.94),w(-1.12,-1.39,1.19),.31,.31,paint(0x1f2727),12);
+      block(-1.12,-1.39,1.201*sign,.18,.18,.03,cream);
+    }
+    quad(V(2.85,.48,0),V(3.89,2.16,0),V(4.52,2.16,0),V(4.44,.38,0),paint(red),1.6,true);
+    quad(V(3.35,1.25,.022),V(3.52,1.53,.022),V(4.49,1.53,.022),V(4.5,1.25,.022),paint(cream),1.45,true);
+    stem(V(-3.37,0,0),V(-3,0,0),.04,.27,paint(cream),10);
+    stem(V(3.62,.12,0),V(3.85,-.35,0),.045,.04,paint(ink));
+    mound(V(3.85,-.35,0),.17,.17,.13,paint(ink));
+  });
+  const propeller=model(()=>{
+    for(const sign of [-1,1]){
+      block(0,sign*.68,0,.075,1.38,.16,0x302f33);
+      block(0,sign*1.41,0,.08,.16,.17,0xffbe38);
+    }
+  });
+  propeller.position.x=-3.2;plane.add(propeller);world.add(plane);
+  const blur=new THREE.Mesh(new THREE.CircleGeometry(1.52,36),new THREE.MeshBasicMaterial({color:0xfffcde,side:THREE.DoubleSide,opacity:.12,transparent:true,depthWrite:false}));
+  blur.rotation.y=PI/2;blur.position.x=-3.2;plane.add(blur);
+  const boat=model(()=>{
+    const white=paint(0xffedbc);
+    for(const s of [-1,1]) {
+      quad(V(-1.9,.04,.62*s),V(1.68,.04,.61*s),V(2.42,.86,.72*s),V(-2.1,.86,.75*s),white,1.15,true);
+      tri(V(1.68,.04,.61*s),V(2.42,.86,.72*s),V(3,.94,0),white,1,true);
+      quad(V(-2,.5,.73*s),V(2.1,.5,.7*s),V(2.22,.65,.73*s),V(-2.05,.65,.75*s),paint(0xe55126),1.3,true);
+    }
+    block(-.35,.9,0,2.9,.36,1.38,0xe4d5a7);
+    block(-.41,1.35,0,1.6,.66,1.1,0x173d47);
+    block(-.41,1.74,0,1.92,.16,1.38,0xff782d);
+    block(-.56,2.2,0,.06,1.06,.06,0xd2dfcf);
+    for(const x of [-1.15,-.36,.34])block(x,1.38,0,.085,.68,1.15,0xffefcf);
+  });
+  const ocean=model(()=>{
+    block(0,-1,-46,220,2,152,0x247878);
+    for(let i=0;i<810;i++){
+      const x=random(-60,60),z=random(-74,13);
+      tri(V(x,.03,z),V(x+random(.7,4),.03,z),V(x+.55,.05,z+.19),paint(abs(x-9)<6?0xffdb86:0x63bcaa,random(.48,1.4)),1,true);
+    }
+    for(let i=0;i<24;i++)mound(V(random(-62,35),1,-49+random(-5,5)),random(6,19),random(5,11),7,paint(0x22454a),paint(0x417056));
+  });
+  world.add(boat,ocean);
+  seed=before;
+  const glint=new THREE.Group(),light=new THREE.MeshBasicMaterial({color:0xfffdda,fog:false});
+  for(let i=0;i<4;i++){
+    const ray=new THREE.Mesh(new THREE.PlaneGeometry(.085,i%2?1.03:2.52),light);
+    ray.rotation.z=i*PI/4;glint.add(ray);
+  }
+  glint.add(new THREE.Mesh(new THREE.CircleGeometry(.27,12),light));
+  glint.position.set(4.3,-.2,-9);world.add(glint);
+  return {world,lens,disc,landscape,plane,propeller,boat,ocean,glint};
+}
+
+const riverMesh=model(()=>{
+  for(let z=-291;z<326;z+=2) {
+    const x=waterAt(z),x2=waterAt(z+2);
+    for(let j=-3;j<3;j++) {
+      const pt=(i,t)=>V((t?x2:x)+i,.072+(abs(i)===3?.03:0),z+t*2);
+      quad(pt(j,0),pt(j+1,0),pt(j+1,1),pt(j,1),paint(abs(j+.5)>2?0x54bda9:0x148d9c,random(.81,1.16)),1,true);
+    }
+    const d=random(-2,2);
+    tri(V(x+d,.099,z),V(x+d+.08,.099,z),V(x+d+.21,.099,z+1.4),paint(0xa7f5df),1,true);
+  }
+});
+scene.add(riverMesh);
+const harvestKinds=['sticks','stone','leaves','fruit','scrap','resin','herb','sticks','leaves','stone','fruit','scrap'];
+const lootColors={sticks:0xbd8542,stone:0xbdbcb0,leaves:0x85da48,fruit:0xff8322,herb:0xce87f7,resin:0xffb123,scrap:0x9db4bc};
+function lootModel(id) {
+  return model(()=>{
+    const c=paint(lootColors[id]);
+  if(id==='sticks') for(let i=0;i<4;i++) stem(V(-.49,.082,i*.1),V(.42,.09,.12*i-.19),.043,.065,c,5);
+    if(id==='stone') for(let i=0;i<3;i++) mound(V(i*.22,.08,.1*sin(i)),.23,.23,.24,c);
+    if(id==='leaves'||id==='herb'||id==='fruit') bush(V(),.6,true,8);
+    if(id==='herb'||id==='fruit'||id==='resin') for(let i=0;i<5;i++) mound(radial(V(0,id==='resin'?.11:.32,0),i*2.4,.21),.11,.15,.1,c,c,5);
+    if(id==='scrap') {
+      block(0,.12,0,.67,.21,.36,0x8d9fa3);
+      block(.08,.25,0,.33,.09,.57,0xd28952,.32);
+    }
+    // A physical bundle or plant is enough. Foraging hints are opt-in.
+  });
+}
+const drops=Object.fromEntries(Object.keys(lootColors).map(id=>[id,lootModel(id)]));
+const streaming=new THREE.Group(), gatherables=new THREE.Group();
+scene.add(streaming,gatherables);
+const solids=[], nearby=[];
+let region='', seenCell='';
+const around=(n)=>Math.round(n/32);
+function refreshWorld(force=false){
+  const cx=around(player.x), cz=around(player.z), key=cx+','+cz;
+  if(key!==region || force) {
+    streaming.clear(); solids.length=0;
+    region=key;
+    for(let i=cx-1;i<=cx+1;i++) for(let j=cz-1;j<=cz+1;j++) {
+      const x=i*32,z=j*32;
+      if(!i&&!j) { solids.push(...homeColliders); continue; }
+      const type=i===3 ? 6 : i%3===0&&j%3===0 ? 5 : floor(hash(i,j)*5);
+      const chunk=terrain[type];
+      const g=chunk.group.clone();
+      g.position.set(x,0,z);
+      streaming.add(g);
+      for(const o of chunk.solids) solids.push({x:x+o.x,z:z+o.z,r:o.r});
+    }
+    for(const place of atlas) {
+      if(dist(place,loc(cx*32,cz*32))>66) continue;
+      const {x,z,kind}=place;
+      streaming.add(instance(kind,x,z));
+      if(kind==='plane') for(let i=0;i<6;i++) solids.push({x:-1.68-i,z:-.6-i*.46,r:1.33-i*.095});
+      if(kind==='ruin') for(const d of [-3,3]) solids.push({x:x+d,z:z-2,r:1.1});
+      if(kind==='cave'||kind==='falls'||kind==='rock') {
+        for(let i=-4;i<=4;i++) solids.push({x:x+i*2,z:z-8,r:2.45});
+        if(kind==='cave') for(const dx of [-3.8,3.8]) for(let dz=-5;dz<=1;dz+=2) solids.push({x:x+dx,z:z+dz,r:2});
+      }
+      if(place.id===23&&!done(0)) streaming.add(instance('macaw',x,z+.53));
+      if(place.id===18&&!done(3)) streaming.add(instance('otter',x,z+.55));
+      const current=story[state.step];
+      if((place.id===10&&current&&current.ch>=4&&(current.ch<5||current.i<=1))||
+         (place.id===48&&current?.ch===5&&current.i>=13)){
+        const a=instance('Mara',x-.46,z),k=instance('Kit',x+.5,z+.18),r=instance('KitRadio',x+.5,z+.18);
+        for(const kid of [k,r]){kid.scale.setScalar(.763);kid.rotation.y=-.21;kid.position.y=.08;}
+        a.rotation.y=.18;a.position.y=.08;
+        k.name='Kit';r.name='KitRadio';r.visible=false;
+        streaming.add(a,k,r);
+      }
+    }
+    for(const o of state.camp) if(dist(o,loc(cx*32,cz*32))<60) {
+      const group=instance(o.id,o.x,o.z);
+      group.rotation.y=o.yaw||0;
+      streaming.add(group);
+    }
+  }
+  // Keep the old grid keys so previously harvested patches stay depleted.
+  const i=Math.round(player.x/15), j=Math.round(player.z/15), cell=i+','+j;
+  if(cell===seenCell&&!force) return;
+  seenCell=cell; nearby.length=0; gatherables.clear();
+  function drop(id,x,z,key) {
+    if((state.harvest[key]||0)>state.seconds || inRiver(x,z) || max(abs(x),abs(z))>316) return;
+    const object=drops[id].clone();
+    object.position.set(x,0,z);
+    object.rotation.y=hash(x,z,23)*TAU;
+    gatherables.add(object); nearby.push({id,x,z,key,object});
+  }
+  for(let a=i-2;a<=i+2;a++) for(let b=j-2;b<=j+2;b++){
+    if(a===0 && b===0) continue;
+    // The same seven natural materials occur in each local range.
+    const x=15*a+hash(a,b,7)*7-3.5, z=15*b+hash(a,b,95)*7-3.5;
+    const id=harvestKinds[((a*5+b*7)%harvestKinds.length+harvestKinds.length)%harvestKinds.length];
+    drop(id,x,z,'grove'+a+':'+b);
+  }
+  if(abs(i)<=2&&abs(j)<=2 && state.step>0){
+    drop('sticks',1.86,2.54,'start0');
+    drop('stone',-.94,-2.37,'start6');
+    drop('leaves',-1.48,7.9,'start4');
+    drop('sticks',2.8,-6.45,'start3');
+  }
+}
+function gather(o) {
+  let count={sticks:6,leaves:9,stone:4,herb:3,resin:3,scrap:4,fruit:3}[o.id];
+  if(qty('mallet')&&['stone','scrap'].includes(o.id)) count+=2;
+  if(qty('basket')&&['leaves','fruit','herb'].includes(o.id)) count+=2;
+  if(qty('spade')&&o.id==='resin') count+=2;
+  if(done(0)&&o.id==='fruit') count+=2;
+  give(o.id,count); state.harvest[o.key]=state.seconds+900;
+  tell('+'+count+' '+names[o.id]+'  ·  '+qty(o.id)+' in pack');
+  nearby.splice(nearby.indexOf(o),1); gatherables.remove(o.object);
+  save(); redraw();
+}
+function waterNearby(){
+  return (player.z>=-292 && abs(player.x-waterAt(player.z))<5.6) || nearCamp('catcher',4)
+    || atlas.some(o=>['pool','falls'].includes(o.kind)&&dist(o)<6);
+}
+function drink() {
+  state.thirst=100;
+  if(qty('flask')) state.inv.water=8;
+  tell(qty('flask')?'Drank and filled the flask':'Thirst restored');
+  save();
+}
+function restore(stat,n){ state[stat]=clamp(state[stat]+n,0,100); }
+function use(id){
+  if(!qty(id)) return;
+  const effect={fruit:[['hunger',23],['thirst',7]],water:[['thirst',done(6)?65:43]],meal:[['hunger',60],['health',8]],salve:[['health',done(4)?70:38]]}[id];
+  if(!effect || effect.every(([s])=>state[s]===100)) return;
+  for(const [s,n] of effect) restore(s,n);
+  give(id,-1); save(); if(view) renderPage(true);
+}
+const needsFire=id=>['meal','glass','cell'].includes(id);
+function craft(id){
+  const [cost]=recipes[id];
+  if(!afford(cost)|| (needsFire(id)&&!nearCamp('fire')) || (tools.includes(id)&&qty(id))) return;
+  if(structures.includes(id)){
+    const yaw=camera.rotation.y;
+    const site=loc(player.x-2.4*sin(yaw),player.z-2.4*cos(yaw));
+    if(inRiver(site.x,site.z)||max(abs(site.x),abs(site.z))>316||state.camp.some(o=>dist(o,site)<1.6)||solids.some(o=>dist(o,site)<o.r+.5)){
+      $('feedback').textContent='Placement blocked. Face open ground about two metres ahead.'; return;
+    }
+    state.camp.push({id,...site,yaw});
+    if(id==='tent') state.checkpoint=[player.x,player.z];
+    refreshWorld(true); redraw();
+  } else give(id,id==='meal'&&done(8)?2:1);
+  spend(cost); save(); renderPage(true);
+  $('feedback').textContent=names[id]+(structures.includes(id)?' built nearby.':' added to pack.');
+  if(needsBuild(task())===id && built(task()) && dist(destination())<=12)finishTask();
+}
+function sleepAt(o) {
+  state.checkpoint=[o.x,o.z+1];
+  state.time=floor((state.time-6)/24+1)*24+6;
+  restore('health',55); state.stamina=100; restore('hunger',done(2)?45:-12); restore('thirst',-15);
+  refreshWorld(true); save(); tell('Rested until dawn'); redraw();
+}
+function recover() {
+  state.respawns++;
+  state.pos=state.checkpoint.slice(); state.health=80; state.hunger=68; state.thirst=70; state.stamina=100;
+  state.time+=5;
+  restorePose(); refreshWorld(true);
+  message('Back on your feet','You lost five hours and woke at your last shelter or the crash site. Your supplies and journal are intact.');
+}
+function survive(dt){
+  state.seconds+=dt;
+  state.time+=dt/60;
+  const night=daylight()<.3;
+  restore('hunger',-dt*(done(9)?.053:.067));
+  restore('thirst',-dt*(done(11)?.07:.09)*(sprinting?1.52:1));
+  if(min(state.hunger,state.thirst)<=0) restore('health',-dt*.85);
+  else if(nearCamp('fire')&&state.hunger>20) restore('health',dt*.8);
+  else if(night&&!qty('lantern')&&!nearCamp('tent')) restore('health',-dt*.048);
+  else if(min(state.hunger,state.thirst)>70) restore('health',dt*.034);
+  if(state.health<=0) recover();
+}
+function daylight(){
+  const hr=state.time%24;
+  return clamp(min(hr-5,20-hr)/2);
+}
+function stamp(place) {
+  if(state.stamps.includes(place.id)) return;
+  state.stamps.push(place.id);
+  const bonus=['fruit','scrap','resin','herb'][place.id%4];
+  give(bonus,3); if(state.stamps.length%5===0) give('cell',1);
+  tell('Mapped '+place.name+'  ·  +3 '+names[bonus]+(state.stamps.length%5?'':'  ·  +1 cell'));
+  save();
+}
+function finishTask(arrivedByBike=false) {
+  const t=task(), i=state.tracked;
+  if(t===bikeTask && !arrivedByBike)return;
+  if(!t || signal() || !afford(t.cost) || !built(t) || dist(destination())>12) return;
+  spend(t.cost);
+  if(i<0){
+    state.foundSignal=false;
+    state.readings=[];
+    if(!state.step){give('stone',3);state.prologue=true;}
+    if(t.site===25&&t.cost.flask)drink();
+    state.step++;
+    state.finished=state.step===story.length;
+    if(state.step===1 || t.i===t.total-1 || t.site===10 || t.site===48 || t.site===47)refreshWorld(true);
+    if(state.finished){knock(3);showFilm(ending);}
+    else if(t===story[1])showFilm(smokeReply);
+    else if(t.site===10&&t.ch===4)showFilm(reunion);
+    else if(t.site===48)showFilm(lastCall);
+    else openPage(t.i===t.total-1?'Chapter':'Story');
+  } else {
+    state.side[i]++;
+    if(done(i)){
+      if(i===1){give('scrap',8);give('meal',3);}
+      if(i===5){give('glass',3);give('wire',4);}
+      if(i===10){give('cell',4);give('glass',1);}
+      state.tracked=-1; refreshWorld(true);
+      message('Completed  ·  '+sideQuests[i].title,sideQuests[i].reward);
+    } else message(sideQuests[i].title,'Completed — '+t.action+'.');
+  }
+  save(); redraw();
+}
+function tryTask(){
+  const t=task();
+  if(!t) return;
+  if(!built(t)){ openPage('Craft'); return; }
+  if(!afford(t.cost)){ openPage('Journal'); return; }
+  if(t.puzzle) startPuzzle(t.puzzle); else finishTask();
+}
+
+
+// Field puzzles pause survival. Boards persist across visits and reloads.
+const puzzleInfo={
+ switch:['Circuit board','Light every square. Each switch flips itself and its four neighbours.'],
+ pairs:['Field pairs','Turn over matching pairs. The symbols stay visible until your next choice.'],
+ dial:['Signal alignment','Point every needle north. A click turns that dial and its right neighbour clockwise. The last dial turns alone.'],
+ code:['Frequency lock','Find the three different digits from 1 to 6. Each attempt tells you how many are exact and how many belong elsewhere.']
+};
+let puzzleId='';
+function makeBoard(mode) {
+  const hard=state.step>38, width=hard?4:3;
+  const p={mode,width,moves:0,hints:0,open:[],found:[],attempt:[],log:[]};
+  if(mode==='pairs'){
+    p.width=4;
+    const marks=[...'☀◆▲♠●★☂✚'].slice(0,hard?8:6);
+    p.tiles=marks.concat(marks);
+    for(let i=p.tiles.length-1;i>0;i--){
+      const j=floor(random(0,i+1));
+      [p.tiles[i],p.tiles[j]]=[p.tiles[j],p.tiles[i]];
+    }
+  } else if(mode==='dial'){
+    p.width=hard?6:4;
+    p.tiles=Array.from({length:p.width},()=>floor(random(0,4)));
+    p.tiles[0]=1;
+  } else if(mode==='switch'){
+    p.tiles=Array(width*width).fill(1);
+    p.undo=[];
+    for(let i=0;i<p.tiles.length;i++) if(random()<.52) flip(p,i);
+    if(p.tiles.every(Boolean)) flip(p,0);
+  } else {
+    const digits=[1,2,3,4,5,6];
+    p.tiles=Array.from({length:3},()=>digits.splice(floor(random(0,digits.length)),1)[0]);
+  }
+  return p;
+}
+function flip(p,i) {
+  const w=p.width;
+  for(let j=0;j<p.tiles.length;j++) if(abs(j%w-i%w)+abs(floor(i/w)-floor(j/w))<=1) p.tiles[j]^=1;
+  if(p.undo.includes(i)) p.undo.splice(p.undo.indexOf(i),1);
+  else p.undo.push(i);
+}
+function startPuzzle(mode){
+  puzzleId=state.tracked+'-'+(state.tracked<0?state.step:state.side[state.tracked]);
+  state.puzzles[puzzleId]??=makeBoard(mode);
+  openPage('Puzzle');
+}
+function puzzleMove(i){
+  const p=state.puzzles[puzzleId];
+  if(!p || view!=='Puzzle') return;
+  let won=false;
+  if(i===-1) { p.hints++; }
+  else if(i===-2) { state.puzzles[puzzleId]=makeBoard(p.mode); }
+  else if(p.mode==='switch'){
+    flip(p,i); won=p.tiles.every(Boolean); p.moves++;
+  } else if(p.mode==='dial'){
+    for(let j=i;j<min(i+2,p.width);j++) p.tiles[j]=(p.tiles[j]+1)%4;
+    won=p.tiles.every(v=>v===0); p.moves++;
+  } else if(p.mode==='pairs'){
+    if(p.open.length===2) p.open=[];
+    if(p.found.includes(i)||p.open.includes(i)) return;
+    p.open.push(i); p.moves++;
+    if(p.open.length===2&&p.tiles[p.open[0]]===p.tiles[i]) { p.found.push(...p.open); p.open=[]; }
+    won=p.found.length===p.tiles.length;
+  } else {
+    if(i===0) p.attempt.pop();
+    else if(!p.attempt.includes(i)) p.attempt.push(i);
+    if(p.attempt.length===3) {
+      const exact=p.attempt.filter((n,j)=>n===p.tiles[j]).length;
+      const misplaced=p.attempt.filter(n=>p.tiles.includes(n)).length-exact;
+      p.log.unshift(p.attempt.join(' ')+'　·　'+exact+' exact　'+misplaced+' misplaced');
+      p.attempt=[]; p.moves++; won=exact===3;
+    }
+  }
+  if(won){ delete state.puzzles[puzzleId]; finishTask(); }
+  else {save(); renderPage(true);}
+}
+function puzzlePage(){
+  const p=state.puzzles[puzzleId], [title,rule]=puzzleInfo[p.mode];
+  let hint='',cells='';
+  const square=(i,text,on=false)=>'<button data-move="'+i+'" class="'+(on?'lit':'')+'">'+text+'</button>';
+  if(p.mode==='code'){
+    cells=[1,2,3,4,5,6].map(i=>square(i,i,p.attempt.includes(i))).join('');
+    hint='Starts with '+p.tiles.slice(0,p.hints).join(' ');
+  } else if(p.mode==='pairs'){
+    cells=p.tiles.map((s,i)=>square(i,p.open.includes(i)||p.found.includes(i)?s:'?',p.found.includes(i))).join('');
+    hint='Key　'+p.tiles.join(' ');
+  } else if(p.mode==='switch'){
+    cells=p.tiles.map((v,i)=>square(i,v?'✦':'·',v)).join('');
+    hint='Press these squares once, counting from the top left by row. '+p.undo.map(i=>i+1).join(', ');
+  } else {
+    cells=p.tiles.map((v,i)=>square(i,['↑','→','↓','←'][v],v===0)).join('');
+    hint='Work from left to right. Finish one needle before touching the next.';
+  }
+  return '<small>'+destination().name+'　·　'+p.moves+' moves</small><h2>'+title+'</h2><p>'+rule+'</p>'+
+    '<div id="board" style="grid-template-columns:repeat('+p.width+',1fr)">'+cells+'</div>'+
+    (p.mode==='code'?'<p>'+p.attempt.join(' ')+'　<button data-move="0">Undo digit</button></p><p>'+p.log.slice(0,6).join('<br>')+'</p>':'')+
+    '<div class="row"><button data-move="-1">Hint</button><button data-move="-2">New board</button></div>'+
+    (p.hints?'<p class="warm">'+hint+'</p>':'');
+}
+
+// Ranger trail. The bicycle and the ride share the same paint and cockpit.
+const bikeStop={x:1.25,z:3.85,name:'Red bike · Flight 612'};
+const bikeTask=story[3], trailLength=240, leg=60;
+const starLanes=[0,-1.55,1.55,1.55,0,-1.55,0,1.55,-1.55,-1.55,1.55,0];
+const starAt=i=>12+i*19;
+const trailX=d=>4.6*sin(d*.067)+2.8*sin(d*.105);
+const trailYaw=d=>-Math.atan((trailX(d+4)-trailX(d))/4);
+const enamel=0xff4727, tyre=0x17232a, chrome=0xd4efed;
+function handlebars(){
+  const metal=paint(chrome), black=paint(tyre);
+  stem(V(0,-.21,.05),V(0,0,0),.029,.024,paint(enamel),9);
+  for(const s of [-1,1]){
+    const a=V(.14*s,.01,0),b=V(.24*s,.035,.025),c=V(.36*s,.035,.047);
+    stem(V(),a,.015,.015,metal,8);
+    stem(a,b,.015,.015,metal,8);
+    stem(b,c,.026,.025,black,10);
+    for(let j=0;j<=6;j++){
+      const t=j/7;
+      stem(mix(b,c,t),mix(b,c,t+.04),.026,.026,paint(j===0||j===6?enamel:0x495459),10);
+    }
+    stem(b,V(.33*s,.02,-.042),.01,.007,metal,7);
+    const cable=V(.19*s,-.14,-.06);
+    stem(b,cable,.004,.004,black);stem(cable,V(0,-.17,0),.004,.004,black);
+  }
+  block(0,0,0,.11,.065,.06,tyre);
+  block(0,.012,.032,.083,.031,.005,0x8affdc);
+  mound(V(-.18,.046,.013),.034,.037,.034,paint(0xff9c1b),paint(0xffed72),10);
+}
+function trailBike(){
+  const frame=model(()=>{
+    const red=paint(enamel,1.45),black=paint(tyre),silver=paint(chrome);
+    const crank=V(-.13,.31,0),seat=V(-.26,.86,0),head=V(.36,.84,0);
+    for(const x of [-.57,.57]){
+      const hub=V(x,.36,0),rim=t=>V(x+.33*cos(t),.36+.33*sin(t),0);
+      for(let i=0;i<24;i++){
+        const p=rim(i*TAU/24),q=rim((i+1)*TAU/24);
+        stem(p,q,.038,.038,black,6);
+        stem(mix(hub,p,.9),mix(hub,q,.9),.012,.012,silver,5);
+        if(i%2===0)stem(hub,p,.005,.005,silver,3);
+      }
+      for(const s of [-1,1]){
+        const end=V(x,.36,.045*s);
+        stem(end,x<0?seat:head,.014,.025,red);
+        if(x<0)stem(end,crank,.018,.018,red);
+        stem(hub,end,.045,.045,silver);
+      }
+    }
+    stem(crank,seat,.032,.027,red);
+    stem(head,crank,.043,.038,red);
+    stem(seat,head,.025,.029,red);
+    stem(seat,V(-.28,.96,0),.018,.018,silver);
+    block(-.26,.97,0,.28,.07,.14,tyre);
+    stem(crank,V(-.13,.31,.075),.084,.084,black,10);
+    stem(crank,V(-.13,.18,.085),.02,.02,silver);
+    block(-.13,.18,.095,.09,.027,.105,tyre);
+  });
+  const bar=model(handlebars);
+  bar.position.set(.31,1.035,0);bar.rotation.y=-PI/2;frame.add(bar);
+  frame.position.set(bikeStop.x,.02,bikeStop.z);frame.rotation.y=-.24;
+  return frame;
+}
+const parked=trailBike();
+const parkedAtCache=parked.clone();
+parkedAtCache.position.set(1.75,.02,95.2);
+scene.add(parked,parkedAtCache);
+function buildTrail(){
+  const oldSeed=seed;seed=424;
+  const world=new THREE.Scene(),lens=new THREE.PerspectiveCamera(68,1,.03,57);
+  world.background=paint(0xb7e8da);world.fog=new THREE.Fog(0xb7e8da,8,49);
+  const cockpit=model(handlebars);
+  lens.add(cockpit);world.add(lens);lens.rotation.order='YXZ';
+  const trees=Array.from({length:6},(_,i)=>model(()=>{
+    const h=4+i*.61,top=V(random(-.8,.8),h,0),wood=paint(i%2?0x71422f:0x705036);
+    stem(V(),top,.33,.16,wood,7);
+    for(let k=0;k<5;k++){
+      const a=k*2.4;
+      stem(V(0,.82,0),radial(V(),a,.95),.22,.045,wood);
+      if(i%3){
+        const p=radial(top,a,1.5,random(-.4,.9));
+        stem(mix(V(),top,.62),p,.14,.065,wood);
+        mound(p,2.2,1.5,2.5,paint(pick(cool)),paint(pick(greens)),7);
+      }else{
+        frond(top,a,1.75,paint(pick(greens)),true);
+        frond(top,a+1,1.4,paint(pick(cool)),true);
+      }
+    }
+    bush(V(.33,0,.22),1.4,true,12);
+    bush(V(-.69,0,0),1.1,false,9);
+    if(i%2)flowers(V(.62,.04,.39),.9);
+  }));
+  const strip=(d,l,r,y,color,k=1)=>{
+    const x=trailX(d),u=trailX(d+1);
+    quad(V(x+l,y,-d),V(x+r,y,-d),V(u+r,y,-d-1),V(u+l,y,-d-1),paint(color),k,true);
+  };
+  for(let d=-4;d<286;d++){
+    const x=trailX(d),bridge=(d>=33&&d<50)||(d>=145&&d<164);
+    tile(0,-d);
+    const light=.88+.12*sin(d*.64)+random(-.035,.035);
+    strip(d,-70,70,bridge?-.47:-.06,bridge?0x22acb9:0x659b39,light);
+    if(bridge){
+      strip(d,-3,3,0,d%2?0xa46838:0xc1894b);
+      block(x,.005,-d,5.95,.012,.035,0x633823);
+    }else{
+      strip(d,-3.4,3.4,-.02,0x9eb743,light);
+      strip(d,-2.9,2.9,0,0xdca060,light);
+      strip(d,-1.95,1.95,.006,0xedb476,light);
+    }
+    for(const s of [-1,1]){
+      if(bridge){
+        const p=V(x+s*2.9,.78,-d),q=V(trailX(d+1)+s*2.9,.78,-d-1);
+        stem(p,q,.065,.065,paint(0xebba75));
+        if(d%2===0)block(p.x,.4,p.z,.17,1.02,.17,0x864837);
+      }else{
+        if(d%2===0)strip(d,2.53*s,2.66*s,.019,0xffe28a);
+        for(let k=0;k<2;k++){
+          const p=V(x+s*random(3.1,5),0,-d+random(-.5,.5));
+          if(k===0&&d%3===0)mound(p,.61,.53,.55,paint(0x748080),paint(0xb0b69a));
+          else bush(p,random(.37,.93),true,6);
+        }
+      }
+      for(const offset of [5,10,17]){
+        if((bridge&&offset===5)||d%3!==0)continue;
+        const t=pick(trees).clone();
+        t.position.set(x+s*(offset+random(0,3)),bridge?-.53:0,-d+random(-1,1));
+        t.rotation.y=random(0,TAU);t.scale.setScalar(random(.8,1.42));world.add(t);
+      }
+    }
+  }
+  for(let d=leg;d<=trailLength;d+=leg){
+    const x=trailX(d),finish=d===trailLength;
+    tile(0,-d);
+    for(const s of [-1,1]){
+      block(x+2.92*s,2,-d,.24,4,.24,0x634031);
+      for(let i=0;i<4;i++)block(x+2.92*s,.36+i*.79,-d,.26,.35,.26,0xffda71);
+    }
+    block(x,3.67,-d,6.25,.58,.22,finish?0xff5529:0x007669);
+    for(let i=-5;i<=5;i++){
+      const u=x+.51*i;
+      tri(V(u-.245,3.41,-d),V(u+.245,3.41,-d),V(u,2.95,-d),paint(i%2?0xff6139:0xffe464,1.6));
+      if(finish)for(let j=0;j<2;j++)block(u,3.55+.22*j,-d+.12,.5,.22,.045,(i+j)%2?tyre:0xffffff);
+    }
+  }
+  finishTiles(world);
+  const star=model(()=>{
+    const point=i=>{const a=i*PI/5,r=i%2?.24:.51;return V(sin(a)*r,cos(a)*r,0);};
+    for(let i=0;i<10;i++){
+      const p=point(i),q=point(i+1);
+      tri(V(0,0,.14),q,p,paint(i%2?0xffa100:0xffe842,1.85));
+      quad(p,q,q.clone().multiplyScalar(1.12),p.clone().multiplyScalar(1.12),paint(0xfff7c6,2));
+    }
+  });
+  const stars=starLanes.map((offset,i)=>{
+    const d=starAt(i),obj=star.clone();
+    obj.position.set(trailX(d)+offset,1.12,-d);obj.rotation.y=trailYaw(d);
+    world.add(obj);return obj;
+  });
+  seed=oldSeed;
+  return {world,lens,cockpit,stars};
+}
+
+// A ride owns a second camera. Practice never moves the survivor or advances a quest.
+let course=null, rideSpeed=0, noticeUntil=0;
+const onBikeMission=()=>state.tracked===-1 && task()===bikeTask;
+const nearBike=()=>onBikeMission() && dist(bikeStop)<4.5;
+const countStars=()=>starLanes.reduce((n,_,i)=>n+((state.ride.mask>>i)&1),0);
+const checkpoint=()=>floor(state.ride.d/leg)*leg;
+function startRide(practice=false){
+  if(!practice&&!nearBike())return;
+  state.ride={d:0,lane:0,mask:0,practice};
+  if(!practice)state.pin=null;
+  mountBike();
+}
+function mountBike(){
+  course??=buildTrail();resize();
+  document.body.classList.add('riding');
+  if(locked)document.exitPointerLock();
+  active=true;release();noticeUntil=0;
+  $('routeBar').max=trailLength;
+  $('routeName').textContent=state.ride.practice?'Trail practice':'South Cache';
+  closePage();save();
+}
+function leaveBike(){
+  state.ride=null;document.body.classList.remove('riding');
+  release();closePage();save();
+}
+function restartLeg(){
+  const r=state.ride;
+  r.d=checkpoint();r.lane=0;
+  starLanes.forEach((_,i)=>{if(starAt(i)>=r.d)r.mask&=~(1<<i);});
+  noticeUntil=0;closePage();save();
+}
+function completeRide(){
+  const score=countStars(),practice=state.ride.practice;
+  state.bestStars=max(state.bestStars,score);
+  leaveBike();
+  if(practice){
+    message('Trail complete!','You collected '+score+' of '+starLanes.length+' stars. Your best is '+state.bestStars+'. Your story is right where you left it.',button('Ride again','data-practice'));
+    return;
+  }
+  player.set(atlas[31].x,1.55,atlas[31].z+3);
+  camera.rotation.set(-.1,0,0,'YXZ');
+  if(!state.visited.includes(31))state.visited.push(31);
+  refreshWorld(true);finishTask(true);
+}
+function ridePage(){
+  return '<small>Ranger trail · Paused</small><h2>'+ (state.ride.practice?'Practice ride':'Ride to South Cache')+'</h2>'+
+    '<p>Follow the trail across both bridges. The bike follows the bends. Steer to collect stars if you like. There’s no time limit.</p>'+
+    '<p>'+(touch?'Hold Pedal with your right thumb. Slide your left thumb sideways to steer. Lift off Pedal to stop.':'Hold W or ↑ to pedal. Use A and D or the arrow keys to steer. Press S or ↓ to brake.')+'</p>'+
+    '<div class="row">'+button('Keep riding','data-close',true)+button('Retry from '+checkpoint()+' m','data-retry')+
+    button(state.ride.practice?'End practice':'Back to camp','data-dismount')+'</div>';
+}
+function drawRide(now,dt){
+  const r=state.ride,{world,lens,cockpit,stars}=course;
+  const press=(k,alt)=>keys.has(k)||keys.has(alt)||(k==='KeyW'&&pedalPointer!==null);
+  const pedal=press('KeyW','ArrowUp'),brake=press('KeyS','ArrowDown');
+  const keyboardSteer=Number(press('KeyD','ArrowRight'))-Number(press('KeyA','ArrowLeft'));
+  const shift=thumb.id===null?0:clamp(thumb.lane-r.lane,-dt*6,dt*6);
+  const steer=keyboardSteer||clamp(shift*14,-1,1);
+  if(!view){
+    const prev=r.d,old=checkpoint();
+    rideSpeed=clamp(rideSpeed+dt*(brake?-22:pedal?5:-10),0,6.8);
+    r.lane=clamp(r.lane+shift+dt*keyboardSteer*min(rideSpeed,3.6),-2.04,2.04);
+    r.d+=rideSpeed*dt;
+    if(r.d>=trailLength){completeRide();return;}
+    starLanes.forEach((x,i)=>{
+      if(prev<starAt(i)&&r.d>=starAt(i)&&abs(r.lane-x)<.91){
+        r.mask|=1<<i;
+        $('rideNotice').textContent='★  '+countStars()+' / '+stars.length;
+        noticeUntil=now+680;
+      }
+    });
+    if(checkpoint()>old){
+      save();$('rideNotice').textContent='Checkpoint '+checkpoint()/leg+' of 3'+(storageOK?'  ·  Saved':'');
+      noticeUntil=now+1650;
+    }
+  }
+  if(now>=noticeUntil)$('rideNotice').textContent='';
+  const moving=rideSpeed>.01;
+  const sway=moving&&!reduceMotion?sin(r.d*2.3)*.009:0;
+  lens.position.set(trailX(r.d)+r.lane,1.51+sway,-r.d);
+  lens.rotation.set(-.115,trailYaw(r.d),reduceMotion?0:-steer*rideSpeed*.006,'YXZ');
+  const size=min(1,lens.aspect*1.01);
+  cockpit.scale.setScalar(size);
+  cockpit.position.set(0,-.293-.036*size+sway,-.621);
+  cockpit.rotation.y=-steer*.15;
+  stars.forEach((obj,i)=>{obj.visible=starAt(i)>r.d;});
+  const meters=Math.ceil(trailLength-r.d);
+  if($('routeBar').value!==floor(r.d)||dirty){
+    $('routeBar').value=floor(r.d);
+    $('remaining').textContent=meters+' m left';
+    $('starCount').textContent='★ '+countStars()+'/'+stars.length;
+  }
+  const hint=touch?'Slide left thumb to steer · Hold Pedal to ride':'Hold W to pedal  ·  A / D to steer  ·  S to brake';
+  $('rideHint').hidden=moving&&r.d>8;
+  if($('rideHint').textContent!==hint)$('rideHint').textContent=hint;
+  renderer.render(world,lens);$('status').hidden=true;
+  dirty=false;
+  if(!view&&(moving||shift||(pedal&&!brake)||now<noticeUntil))frame=requestAnimationFrame(update);
+}
+
+// Pack, map, journal and pause screen
+let view='', note=[], locked=false, drag=null, sprinting=false, tired=false, active=false;
+const keys=new Set(), velocity=V(), desired=V();
+const pages=['Pack','Craft','Journal','Map','Pause'];
+function button(label,action,primary=false,disabled=false) {
+  return '<button '+action+(primary?' class="primary"':'')+(disabled?' disabled':'')+'>'+label+'</button>';
+}
+const openButton=(name,label=name,primary=false)=>button(label,'data-open="'+name+'"',primary);
+// Each gesture owns its pointer until release, even if it crosses the midline.
+let touch=mobileApp||matchMedia('(any-pointer: coarse)').matches, pedalPointer=null;
+const thumb={id:null,x:0,z:0,startX:0,startY:0,lane:0};
+function useTouch(enabled){
+  touch=enabled;
+  document.body.classList.toggle('touch',touch);
+  $('view').setAttribute('aria-label',touch?'Drag the left side to walk. Swipe the right side to look.':'Move with WASD. Click or drag to look.');
+}
+useTouch(touch);
+function liftThumb(){
+  thumb.id=null;thumb.x=thumb.z=0;
+}
+function moveThumb(e){
+  const dx=e.clientX-thumb.startX,dy=e.clientY-thumb.startY;
+  if(state.ride){
+    thumb.lane=clamp(thumb.lane+dx/32,-2.04,2.04);
+    thumb.startX=e.clientX;
+  }else{
+    const length=Math.hypot(dx,dy);
+    const speed=clamp((length-6)/51);
+    thumb.x=dx*speed/max(1,length);thumb.z=dy*speed/max(1,length);
+  }
+  redraw();
+}
+function liftPedal(){
+  pedalPointer=null;$('pedal').classList.remove('held');
+}
+$('pedal').onpointerdown=e=>{
+  if(view||!state.ride||pedalPointer!==null)return;
+  pedalPointer=e.pointerId;
+  $('pedal').setPointerCapture(e.pointerId);$('pedal').classList.add('held');redraw();
+};
+$('pedal').onlostpointercapture=e=>{if(e.pointerId===pedalPointer){liftPedal();redraw();}};
+function release(){
+  liftThumb();liftPedal();rideSpeed=0;
+  keys.clear(); velocity.set(0,0,0); sprinting=false; drag=null;
+}
+// Story playback never advances the clock or changes a replayed save.
+let film=null, valley=null, shotFrame=0, shotTime=0, cueAudio;
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function knock(count){
+  if(!window.AudioContext) return;
+  try {
+    cueAudio??=new AudioContext();
+    cueAudio.resume().catch(()=>{});
+    for(let i=0;i<count;i++){
+      const osc=cueAudio.createOscillator(), gain=cueAudio.createGain(), t=cueAudio.currentTime+i*.29;
+      osc.type='triangle';
+      osc.frequency.setValueAtTime(410,t);
+      osc.frequency.exponentialRampToValueAtTime(115,t+.09);
+      gain.gain.setValueAtTime(.0001,t);
+      gain.gain.exponentialRampToValueAtTime(.13,t+.005);
+      gain.gain.exponentialRampToValueAtTime(.0001,t+.18);
+      osc.connect(gain).connect(cueAudio.destination);osc.start(t);osc.stop(t+.2);
+    }
+  } catch { /* The written dialogue is also a complete caption. */ }
+}
+function showFilm(sequence=opening,replay=false){
+  if(locked)document.exitPointerLock();
+  release();
+  film={sequence,index:0,replay};
+  view='Film';$('modal').hidden=true;
+  document.body.classList.add('story');$('film').hidden=false;
+  valley??=buildValley();
+  showShot();
+}
+function showShot(){
+  const {sequence,index}=film;
+  const row=sequence[index];
+  ['filmLabel','filmTitle','filmText','filmNext'].forEach((id,i)=>$(id).textContent=row[i]);
+  $('filmSkip').textContent=film.replay?'Back to journal':sequence===opening?'Skip intro':sequence===ending?'Skip ending':'Skip scene';
+  if(film.replay&&index===sequence.length-1)$('filmNext').textContent='Back to journal';
+  $('filmSteps').innerHTML=sequence.map((_,i)=>'<i class="'+(i<=index?'current':'')+'"></i>').join('');
+  $('filmCopy').classList.remove('enter');void $('filmCopy').offsetHeight;$('filmCopy').classList.add('enter');
+  $('film').classList.toggle('flash',index===2);
+  $('filmNext').focus({preventScroll:true});
+  shotTime=performance.now();
+  cancelAnimationFrame(shotFrame);drawShot(shotTime);
+}
+function drawShot(now){
+  if(!film)return;
+  const {world,lens,disc,landscape,plane,boat,ocean,propeller}=valley;
+  const sea=film.sequence===ending, storm=film.sequence===opening&&film.index===1;
+  const reply=film.sequence===smokeReply;
+  if(film.sequence===reunion||film.sequence===lastCall){
+    const place=atlas[film.sequence===reunion?10:48];
+    const shot=lens.clone(), a=innerWidth/innerHeight;
+    shot.aspect=a;shot.fov=40;shot.far=34;shot.updateProjectionMatrix();
+    const kit=streaming.getObjectByName('Kit'),radio=streaming.getObjectByName('KitRadio');
+    if(kit && radio){
+      radio.visible=film.index===1||film.sequence===lastCall;
+      kit.visible=!radio.visible;
+    }
+    shot.position.set(place.x+(film.index?.62:-.15),1.44,place.z+max(3.45,3.28/a));
+    shot.lookAt(place.x-(a>1.3?.48:0),1.03,place.z);
+    sky.position.copy(shot.position);renderer.render(scene,shot);return;
+  }
+  if(!sea&&film.index===2){
+    const shot=camera.clone();
+    shot.position.set(0,1.55,6);shot.rotation.set(-.065,-.075,0,'YXZ');
+    const old=player.clone();
+    player.copy(shot.position);refreshWorld(true);
+    sky.position.copy(shot.position);renderer.render(scene,shot);
+    player.copy(old);refreshWorld(true);
+    $('status').hidden=true;return;
+  }
+  const t=(now-shotTime)/1000,aspect=innerWidth/innerHeight;
+  lens.aspect=aspect;lens.updateProjectionMatrix();
+  lens.position.set(0,4,16);
+  lens.rotation.x=-.195;
+  disc.position.set(19.6*aspect,10.3,-97);
+  landscape.visible=!sea;plane.visible=!sea&&!reply;
+  if(reply){
+    lens.rotation.x=-.35;
+    const glint=valley.glint;
+    const phase=t%3.4;
+    glint.visible=film.index===0&&(reduceMotion||phase<1.65&&phase%.55<.34);
+    glint.scale.setScalar(reduceMotion?1:.7+.6*sin((phase%.55)*9));
+  } else valley.glint.visible=false;
+  boat.visible=ocean.visible=sea;
+  const s=min(1,aspect*(storm?.665:.731));
+  plane.scale.setScalar(s);
+  plane.position.set(min(2.55,aspect*1.55)-.28*sin(t*.32),2.57+.16*sin(t*.83),0);
+  plane.rotation.set(.04+(storm?.29:0)+.032*sin(t*.6),.59+(storm?.33:0)+.044*sin(t*.31),storm?.12:-.055);
+  propeller.rotation.x=t*27;
+  boat.position.set(1.6,.1+.06*sin(t*1.7),-3.4);
+  boat.rotation.set(.026*sin(t),-.56,.015*cos(t));
+  world.fog.color.set(storm?0x7b92a0:0xffd1a3);
+  world.fog.density=storm?.026:.0165;
+  canvas.style.filter=storm?'saturate(.73) brightness(.72) hue-rotate(8deg)':'';
+  renderer.render(world,lens);$('status').hidden=true;
+  if(!reduceMotion) {
+    const previous=now;
+    const next=stamp=>{
+      if(!film)return;
+      if(stamp-previous>=45)drawShot(stamp);
+      else shotFrame=requestAnimationFrame(next);
+    };
+    shotFrame=requestAnimationFrame(next);
+  }
+}
+function endFilm(){
+  const {sequence,replay}=film;
+  film=null;cancelAnimationFrame(shotFrame);
+  document.body.classList.remove('story');$('film').hidden=true;canvas.style.filter='';
+  if(!replay&&sequence===opening)state.prologue=true;
+  view='';save();closePage();
+  if(replay)openPage('Journal');
+  else if(sequence!==opening && sequence!==ending)openPage('Recap');
+}
+function nextShot(){
+  if(!film)return;
+  const {sequence,index}=film;
+  if(sequence===opening&&index<2)knock(index===0?3:1);
+  if((sequence===ending||sequence===smokeReply)&&index===0)knock(1);
+  if(++film.index>=sequence.length)endFilm();
+  else {canvas.style.filter='';showShot();}
+}
+$('filmNext').onclick=nextShot;
+$('filmSkip').onclick=endFilm;
+function openPage(id) {
+  if(state.ride)id='Ride';
+  if(!view && locked) document.exitPointerLock();
+  release(); view=id;
+  $('modal').hidden=false;
+  $('toast').textContent='';
+  renderPage(); save();
+}
+function closePage(){
+  view=''; $('modal').hidden=true; canvas.focus();
+  last=0; redraw(); updateHud();
+}
+function message(title,text,extra='') {
+  note=[title,text,extra]; openPage('Note');
+}
+function materials(cost) {
+  return Object.entries(cost).map(([id,n])=>'<span class="'+(qty(id)>=n?'good':'warm')+'">'+names[id]+' '+qty(id)+'/'+n+'</span>').join('　');
+}
+function objective(t) {
+  if(!t) return '<h2>Rescued</h2><p>Ren, Mara and Kit made it home. You can still return to the valley to finish your fieldwork.</p>';
+  const place=atlas[t.site];
+  if(t===bikeTask)return '<b>Ride the ranger trail to South Cache</b><p>Find the red bike by the wreck · '+Math.round(dist(bikeStop))+' m · '+heading(bikeStop)+'. Follow the trail to the spare radio. The stars are optional.</p>'+ (nearBike()?button('Ride to South Cache','data-mount',true):'');
+  if(t.signal&&!state.foundSignal){
+    return '<b>Locate the '+t.signal.name+'</b><p>'+(touch?'Tap Scan':'Press Q')+' for a distance reading. Move at least 24 m between readings. The case lies where the rings on your map intersect. Three readings reveal its position.</p><p class="warm">'+state.readings.length+' / 3 readings · Then return to '+place.name+' to complete the objective.</p>';
+  }
+  return '<b>'+t.action+'</b><p>'+place.name+' · '+Math.round(dist(place))+' m · '+heading(place)+'</p>'+
+    (needsBuild(t)?'<p>'+ (built(t)?'Built. '+(touch?'Tap Use':'Press E')+' near the marker to check in.':touch?'Tap Find to locate supplies. Open Craft and build within 12 m of the marker.':'Press C and build within 12 m of the marker. Use B to find supplies.')+'</p>':'')+
+    (t===story[0]?'<p>Walk to the orange case on the trail and '+(touch?'tap Use':'press E')+'. It holds Mara’s last transmission.</p>':'')+
+    materials(needsBuild(t)&&!built(t)?recipes[needsBuild(t)][0]:t.cost);
+}
+function packPage(){
+  let body='<small>Survival</small><h2>Field pack</h2>'+stats.map(id=>'<span class="badge">'+id[0].toUpperCase()+id.slice(1)+' <b>'+Math.ceil(state[id])+'</b></span>').join('');
+  body+='<h3>Supplies</h3>';
+  for(const [id,desc] of Object.entries({water:'Drink',fruit:'Eat',meal:'Eat',salve:'Apply'})) {
+    body+='<div class="row item"><div>'+names[id]+' × '+qty(id)+'</div>'+button(desc,'data-use="'+id+'"',true,!qty(id))+'</div>';
+  }
+  body+='<h3>Materials and gear</h3>'+Object.keys(names).filter(id=>!structures.includes(id)&&!['fruit','meal','water','salve'].includes(id))
+    .map(id=>'<span class="badge">'+names[id]+' <b>'+qty(id)+'</b></span>').join('');
+  return body+'<p>'+(touch?'Tap Find to show nearby supplies for nine seconds. Tap Gather when you’re within 3 m.':'B shows nearby supplies for nine seconds. Press F to gather within 3 m.')+' Tools work automatically.</p>'+openButton('Craft','Craft supplies',true);
+}
+function craftPage(){
+  return '<small>Workshop</small><h2>Craft & build</h2><p>Structures go 2.4 m ahead. Point toward clear ground before opening this page.</p><div id="feedback" role="status"></div>'+
+    Object.entries(recipes).map(([id,[cost,desc]])=>{
+      const have=tools.includes(id)&&qty(id), cold=needsFire(id)&&!nearCamp('fire');
+      return '<div class="row item"><div><b>'+names[id]+'</b><div class="sub">'+desc+'</div>'+materials(cost)+'</div>'+
+        button(have?'Owned':cold?'Need fire':structures.includes(id)?'Build':'Craft','data-craft="'+id+'"',!have&&!cold&&afford(cost),have||cold||!afford(cost))+'</div>';
+    }).join('');
+}
+const chapterNo=t=>'Chapter 0'+(t.ch+1)+' of 06';
+function storyGuide(t){
+  if(!t)return '';
+  if(t.signal&&!state.foundSignal)return 'The cargo scanner can locate the tagged '+t.signal.name+'.';
+  if(t===story[0])return 'Find out where Mara landed.';
+  if(t===story[1])return 'Show Mara you survived the crash.';
+  if(t===story[2])return 'Keep the route map dry.';
+  if(t===bikeTask)return 'Take the red bike to find the spare radio at South Cache.';
+  return chapters[t.ch][1];
+}
+function storyRecap(){
+  const t=story[state.step],last=story[state.step-1];
+  if(!t)return '<div class="narrative"><div class="eyebrow">Flight 612 · Rescued</div><h2>Keep this one</h2><p>'+last.note+'</p></div>';
+  return '<div class="narrative"><div class="eyebrow">'+chapterNo(t)+' · Story so far</div><h2>'+mainTitles[t.ch]+'</h2><p>'+chapters[t.ch][2]+'</p>'+
+    '<b class="good">'+chapters[t.ch][1]+'</b></div>'+
+    (last?'<small>Latest lead · '+atlas[last.site].name+'</small><p class="quote">'+last.note+'</p>':'')+
+    '<div class="lead"><small>Main story　·　Step '+(t.i+1)+' of '+t.total+'</small><br>'+objective(t)+'</div>';
+}
+function resumeStoryButton(){
+  return state.tracked>=0||state.pin!=null ? button('Follow main story','data-track="-1"',true):button('Continue','data-close',true);
+}
+function recapPage(){
+  return storyRecap()+'<div class="row">'+resumeStoryButton()+openButton('Journal','Open journal')+button('Replay opening','data-replay="start"')+'</div>';
+}
+function storyPage(){
+  const last=story[state.step-1],next=story[state.step];
+  const speaker=last===story[0]?'Flight recorder':last.site===10?'Mara & Kit':atlas[last.site].name;
+  const nextChapter=last.ch!==next.ch;
+  const headline=last===story[0]?'Mara is alive':nextChapter?mainTitles[last.ch]:atlas[last.site].name;
+  return '<div class="narrative"><div class="eyebrow">'+(nextChapter?speaker+' · Chapter complete':last===story[0]?'Flight 612 · Recorded message':last.action)+'</div><h2>'+headline+'</h2><p>'+last.note+'</p>'+(last===bikeTask?'<b class="good">Trail complete · Best ride ★ '+state.bestStars+' / '+starLanes.length+'</b>':'')+'</div>'+
+    (nextChapter?'<small>'+chapterNo(next)+'</small><h2>'+mainTitles[next.ch]+'</h2><p>'+chapters[next.ch][1]+'</p>':'')+
+    '<div class="lead"><small>Next lead</small><br>'+objective(next)+'</div><div class="row">'+
+    button(nextChapter?'Begin chapter '+(next.ch+1):'Continue','data-close',true)+openButton('Journal')+'</div>';
+}
+function journalPage(){
+  const i=state.tracked,left=sideQuests.filter((q,k)=>done(k)).length;
+  const chapter=story[state.step]?.ch??5;
+  const history=stories.map((rows,ch)=>{
+    if(ch>chapter)return '<div class="chapterRow sub">Chapter 0'+(ch+1)+'　·　Undiscovered</div>';
+    const entries=story.filter((o,k)=>k<state.step&&o.ch===ch);
+    return '<details class="chapterRow"><summary>0'+(ch+1)+'　'+mainTitles[ch]+'　'+entries.length+'/'+rows.length+'</summary>'+
+      (entries.length?entries.map(o=>'<h3>'+atlas[o.site].name+' · '+o.action+'</h3><p>'+o.note+'</p>').join(''):'<p>Your first discovery will appear here.</p>')+'</details>';
+  }).join('');
+  return storyRecap()+'<div class="row">'+resumeStoryButton()+button('Replay opening','data-replay="start"')+
+    (state.finished?button('Replay ending','data-replay="end"'):'')+'</div>'+
+    '<div class="lead"><b>Ranger trail　·　★ '+state.bestStars+' / '+starLanes.length+'</b><p>Practice steering and collect stars. Return here when you finish.</p>'+button('Practice bike ride','data-practice')+'</div>'+
+    (i>=0?'<div class="lead"><small>Tracking sidequest · '+sideQuests[i].title+'</small><br>'+objective(task())+'</div>':'')+
+    '<h3>Flight log　·　'+state.step+' of '+story.length+'</h3><progress value="'+state.step+'" max="'+story.length+'"></progress>'+
+    '<details class="chapterRow"><summary>Prologue　·　The last pickup</summary>'+opening.map(row=>'<p>'+row[2]+'</p>').join('')+'</details>'+history+
+    '<details><summary>Optional sidequests　·　'+left+' of 12</summary>'+sideQuests.map((q,k)=>
+      '<div class="item"><div class="row"><div><b>'+q.title+'</b>　'+state.side[k]+'/'+q.steps.length+'</div>'+
+      (done(k)?'<span class="good">Completed</span>':button(i===k?'Tracking':'Track','data-track="'+k+'"',i!==k,i===k))+'</div><p>'+q.summary+' <span class="good">'+q.reward+'</span></p>'+
+      (!done(k)?objective(q.steps[state.side[k]]):'')+'</div>').join('')+'</details>';
+}
+function pausePage(){
+  return '<small>Game paused</small><h2>Lost Signal</h2><p>Your flight went down in the jungle. Follow the gold marker, recover the radio and guide your crew home.</p>'+
+    (touch?'<div class="box"><b>Touch controls</b><p>Drag anywhere on the left half to walk. Drag farther to run. Swipe on the right half to look around. Tap Use near a gold marker, or Ride near the bike.</p><p>Find shows supplies for nine seconds. Tap Gather within 3 m. Open your pack for food, water and crafting. Tap Scan when you’re looking for luggage tags.</p></div>':
+    '<div class="box"><b>Controls</b><p>WASD to walk · Shift to run · Click or drag to look · Esc to release the pointer · E to interact · F to gather · R to drink or fill · T to rest at a shelter.</p>'+
+    '<p>I for pack · C for crafting · J for journal · M for map · P to pause. All menus pause survival.</p></div>'+
+    '<p>Press B for a brief supply bearing, then F to gather within 3 m. Use Q for tagged story items.</p>')+
+    '<p>A shelter sets your recovery point. At night, find a fire, sleep or carry a lantern.</p>'+
+    '<p>'+elapsedText()+' played · '+state.respawns+' recoveries · '+(storageOK?(mobileApp?'Saved on this device.':'Autosaved in this browser.'):'Local saving unavailable. Keep this page open.')+'</p>'+
+    '<div class="row">'+button('Resume','data-close',true)+(mobileApp?'':button(touch?'Hide touch controls':'Show touch controls','data-touch'))+button('Save game','data-save')+button('Export save','data-export')+
+    button('Import save','data-import')+button('New game','data-reset')+openButton('Privacy','Privacy policy')+'</div>'+
+    '<p id="feedback" role="status"></p><input type="file" id="loadSave" hidden accept=".json,application/json">';
+}
+function elapsedText(){return floor(state.seconds/3600)+'h '+floor(state.seconds/60)%60+'m';}
+// Portable copies let a run move between the preview and a local HTML file.
+let pendingSave=null;
+function exportRun(){
+  save();
+  const json=JSON.stringify({game:'Lost Signal 1',state});
+  if(mobileApp){window.CanopyFiles.exportSave(json);return;}
+  const file=new Blob([json],{type:'application/json'});
+  const link=document.createElement('a');
+  link.download='Canopy-Day-'+(floor(state.time/24)+1)+'.json';
+  link.href=URL.createObjectURL(file);
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+}
+function checkedRun(file){
+  const data=file.state, run=initial();
+  const valid=cond=>{if(!cond)throw Error('Invalid save');};
+  const number=(v,lo,hi)=>{valid(Number.isFinite(v)&&v>=lo&&v<=hi);return v;};
+  const integer=(v,hi)=>{valid(Number.isInteger(v));return number(v,0,hi);};
+  const coordinate=n=>number(n,-330,330);
+  valid(file.game==='Lost Signal 1');
+  for(const id of stats)run[id]=number(data[id],0,100);
+  for(const k of ['time','seconds','respawns'])run[k]=number(data[k],0,1e9);
+  for(const k of ['pos','checkpoint']){
+    valid(Array.isArray(data[k])&&data[k].length===2);
+    run[k]=data[k].map(coordinate);
+  }
+  run.yaw=number(data.yaw,-PI,PI); run.pitch=number(data.pitch,-1.51,1.51);
+  run.step=integer(data.step,story.length); run.finished=run.step===story.length;
+  run.side=sideQuests.map((q,i)=>integer(data.side[i],q.steps.length));
+  run.tracked=data.tracked===-1?-1:integer(data.tracked,sideQuests.length-1);
+  if(run.tracked>=0&&run.side[run.tracked]===sideQuests[run.tracked].steps.length)run.tracked=-1;
+  if(data.pin!=null) run.pin=integer(data.pin,48);
+  for(const k of Object.keys(names))run.inv[k]=integer(data.inv[k]??0,1e7);
+  for(const k of ['visited','stamps'])run[k]=[...new Set(data[k].map(id=>integer(id,48)))];
+  valid(data.camp.length<5000);
+  run.camp=data.camp.map(o=>{
+    valid(structures.includes(o.id));
+    return {id:o.id,x:coordinate(o.x),z:coordinate(o.z),yaw:number(o.yaw||0,-PI,PI)};
+  });
+  for(const [key,t] of Object.entries(data.harvest)){
+    if(/^(start[0-9]+|(?:grove)?-?[0-9]+:-?[0-9]+)$/.test(key))run.harvest[key]=number(t,0,1e9);
+  }
+  run.bestStars=integer(data.bestStars??0,starLanes.length);
+  run.foundSignal=data.foundSignal===true;
+  run.prologue=!!data.prologue||run.step>0;
+  run.readings=data.readings.slice(0,3).map(o=>({x:coordinate(o.x),z:coordinate(o.z),r:number(o.r,0,1000)}));
+  // A portable copy restarts unfinished puzzle boards without resetting objectives.
+  return run;
+}
+function importRun(){
+  const input=$('loadSave');
+  input.onchange=async()=>{
+    const file=input.files[0];
+    if(!file)return;
+    try{
+      if(file.size>2000000)throw Error();
+      pendingSave=checkedRun(JSON.parse(await file.text()));
+      if(view==='Pause')openPage('Load');
+    } catch (error) {
+      if(view==='Pause')$('feedback').textContent=error.name==='NotReadableError'||error.name==='NotFoundError'?
+        'The browser could not read this file. Choose a local copy.':'Choose a valid Canopy save file.';
+    }
+  };
+  input.click();
+}
+function beginRun(run){
+  state=run; pendingSave=null; active=false; tired=false; release();
+  restorePose(); refreshWorld(true); save(); closePage(); tick();
+  if(!state.prologue&&!state.step)showFilm();
+}
+function notePage(){
+  return '<small>Flight 612　·　Field journal</small><h2>'+note[0]+'</h2><p style="font-size:17px;color:#ebf6ef">'+note[1]+'</p><p>'+note[2]+'</p>'+
+    '<div class="box"><small>Next objective</small><br>'+objective(task())+'</div><div class="row">'+button('Continue','data-close',true)+openButton('Journal')+'</div>';
+}
+function mapPage(){
+  return '<small>'+state.visited.length+' / 49 visited　·　'+state.stamps.length+' / 49 caches</small><h2>Valley map</h2>'+
+    '<p>You are the white arrow. Gold marks your objective, blue marks water and green marks camps. Select a site for details.</p>'+
+    '<canvas id="atlas" width="1100" height="900"></canvas><div id="mapInfo" class="box">'+objective(task())+'</div>'+
+    '<p>Each site has an off-trail supply cache. Inspect the site on the map for its bearing. Every fifth cache adds a power cell.</p>';
+}
+function project(o){return [550+o.x*1.56,450+o.z*1.31];}
+function drawMap(){
+  const ctx=$('atlas').getContext('2d');
+  ctx.fillStyle='#19372e'; ctx.fillRect(0,0,1100,900);
+  const circle=(x,y,r,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();};
+  for(let i=0;i<2000;i++) circle(hash(i,2)*1100,hash(i,38)*900,hash(i,9)*24,'#4e84551c');
+  ctx.strokeStyle='#87b28338';ctx.lineWidth=2;
+  for(let i=-288;i<=288;i+=96){
+    ctx.beginPath();ctx.moveTo(...project(loc(i,-316)));ctx.lineTo(...project(loc(i,316)));
+    ctx.moveTo(...project(loc(-316,i)));ctx.lineTo(...project(loc(316,i)));ctx.stroke();
+  }
+  ctx.beginPath();
+  for(let i=-288;i<=320;i++) ctx.lineTo(...project(loc(waterAt(i),i)));
+  ctx.strokeStyle='#4eabb7';ctx.lineWidth=11;ctx.stroke();
+  ctx.textAlign='center';ctx.font='bold 20px Segoe UI';
+  for(const o of atlas){
+    const [x,y]=project(o), selected=target()===o||(target()===bikeStop&&o.id===24);
+    const color=selected?'#ffda80':['pool','falls','bridge'].includes(o.kind)?'#7bcfea':state.visited.includes(o.id)?'#ccf78d':'#bdcdc5';
+    circle(x,y,selected?14:9,color);
+    if(state.stamps.includes(o.id)) circle(x,y,5,'#10231f');
+    ctx.lineWidth=5;ctx.strokeStyle='#142f27';ctx.strokeText(o.name,x,y+36,142);
+    ctx.fillStyle=color;ctx.fillText(o.name,x,y+36,142);
+    if(state.visited.includes(o.id)&&!state.stamps.includes(o.id)) circle(...project(cacheSite(o)),5,'#f4c176');
+  }
+  for(const o of state.camp) circle(...project(o),6,'#82ff5a');
+  if(signal()){
+    ctx.lineWidth=3;ctx.strokeStyle='#ffcc5c';
+    for(const o of state.readings){
+      const [x,y]=project(o);
+      circle(x,y,6,'#ffcc5c');
+      ctx.beginPath();ctx.ellipse(x,y,o.r*1.56,o.r*1.31,0,0,TAU);ctx.stroke();
+    }
+    if(state.readings.length>=3)circle(...project(signal()),14,'#ffda80');
+  }
+  ctx.save();ctx.translate(...project(player));ctx.rotate(-camera.rotation.y);ctx.beginPath();
+  ctx.moveTo(0,-18);ctx.lineTo(-13,13);ctx.lineTo(0,7);ctx.lineTo(13,13);ctx.closePath();
+  ctx.strokeStyle='#071819';ctx.lineWidth=6;ctx.stroke();ctx.fillStyle='white';ctx.fill();ctx.restore();
+  ctx.fillStyle='#fff';ctx.fillText('N ↑',1042,41);
+  $('atlas').onclick=e=>{
+    const b=$('atlas').getBoundingClientRect();
+    const x=(e.clientX-b.left)*1100/b.width,y=(e.clientY-b.top)*900/b.height;
+    const place=atlas[clamp(Math.round((y-461)/125.76)+3,0,6)*7+clamp(Math.round((x-550)/149.76)+3,0,6)];
+    const cache=cacheSite(place);
+    $('mapInfo').innerHTML='<b>'+place.name+'</b> · '+heading(place)+' · '+Math.round(dist(place))+' m<p>'+
+      (state.stamps.includes(place.id)?'Cache recovered.':'Search '+Math.round(dist(place,cache))+' m '+heading(cache,place)+' of this site for a supply case.')+'</p>'+
+      button('Pin '+place.name,'data-pin="'+place.id+'"',true)+ (state.pin!=null?button('Clear pin','data-pin="-1"'):'');
+  };
+}
+function renderPage(keep=false){
+  const scroll=keep?$('page').scrollTop:0;
+  $('tabs').innerHTML=(state.ride?[]:pages).map(id=>button(id,'data-open="'+id+'"',view===id)).join('')+button('×','data-close aria-label="Close"');
+  const make={Ride:ridePage,Note:notePage,Story:storyPage,Chapter:storyPage,Recap:recapPage,Pack:packPage,Craft:craftPage,Map:mapPage,Pause:pausePage,Journal:journalPage,Puzzle:puzzlePage,
+    Privacy:()=>$('gamePrivacy').innerHTML+openButton('Pause','Back to pause',true),
+    Load:()=>'<h2>Load day '+(1+floor(pendingSave.time/24))+'?</h2><p>This replaces the current run with the imported save. Unfinished puzzles restart. Completed objectives are preserved.</p>'+openButton('Pause','Cancel',true)+' '+button('Load expedition','data-load'),
+    Reset:()=>'<h2>Start over?</h2><p>This will replace the saved expedition on this device.</p>'+openButton('Pause','Cancel',true)+' '+button('Replace save','data-confirm')};
+  $('page').innerHTML=make[view]();
+  if(view==='Map') drawMap();
+  $('page').scrollTop=scroll;
+}
+
+
+function cacheSite(o) {
+  const dx=o.x>200?-1:o.x< -200?1:hash(o.id,8)>.5?1:-1;
+  const dz=o.z>200?-1:o.z< -200?1:hash(o.id,9)>.5?1:-1;
+  return loc(o.x+dx*(22+hash(o.id,77)*19),o.z+dz*(22+hash(o.id,17)*20));
+}
+const cacheModels=atlas.map(o=>{
+  const spot=cacheSite(o), obj=instance('box',spot.x,spot.z);
+  scene.add(obj);
+  return {...spot,place:o,obj};
+});
+const directions=['N','NE','E','SE','S','SW','W','NW'];
+const angleTo=(o,p=player)=>Math.atan2(o.x-p.x,p.z-o.z);
+const heading=(o,p=player)=>directions[(Math.round(angleTo(o,p)*4/PI)+8)%8];
+const wrap=r=>Math.atan2(sin(r),cos(r));
+const target=()=>state.pin!=null?atlas[state.pin]:onBikeMission()?bikeStop:signal() ? (state.readings.length>=3?signal():null) :destination();
+const lostItem=instance('box',0,0);
+lostItem.visible=false;scene.add(lostItem);
+const closest=(list,range)=>list.reduce((best,o)=>dist(o)<(best?dist(best):range)?o:best,null);
+let scoutUntil=0;
+function localLoot(){
+  if(!state.step&&state.tracked<0) return null;
+  return closest(nearby,3);
+}
+function scout(){
+  if(!state.step&&state.tracked<0){tell('Check the orange recorder first.');return;}
+  scoutUntil=performance.now()+9000;
+  updateHud();
+}
+function supplyBearing(){
+  if(performance.now()>=scoutUntil)return '';
+  const t=task(), needed=new Set();
+  function materialsFor(cost){
+    for(const [id,n] of Object.entries(cost)){
+      if(qty(id)>=n)continue;
+      if(recipes[id])materialsFor(recipes[id][0]);else needed.add(id);
+    }
+  }
+  if(t)materialsFor(needsBuild(t)&&!built(t)?recipes[needsBuild(t)][0]:t.cost);
+  const supplies=nearby.slice().sort((a,b)=>Number(needed.has(b.id))-Number(needed.has(a.id))||dist(a)-dist(b));
+  const found=new Set(), lines=[];
+  for(const o of supplies){
+    if(found.has(o.id))continue;
+    found.add(o.id);lines.push(names[o.id]+' '+Math.ceil(dist(o))+' m '+heading(o));
+    if(lines.length===3)break;
+  }
+  return lines.join('　·　')||'No supplies nearby';
+}
+function interaction(){
+  const t=task(), dest=destination();
+  if(signal() && dist(signal())<5) return ['Retrieve '+signal().name,recoverSignal];
+  if(nearBike())return ['Ride to South Cache',()=>startRide()];
+  if(t!==bikeTask && !signal() && dest && dist(dest)<(needsBuild(t)?12:4.5)) {
+    const build=needsBuild(t);
+    if(!build||built(t))return [build?'Check in · '+names[build]:t.action,tryTask];
+    if(afford(recipes[build][0]))return ['Build '+names[build].toLowerCase(),tryTask];
+  }
+  const cache=cacheModels.find(o=>o.obj.visible&&dist(o)<4.5);
+  if(cache) return ['Open field cache',()=>{stamp(cache.place);cache.obj.visible=false;redraw();}];
+  const drop=localLoot();
+  if(drop && (performance.now()<scoutUntil || (dist(drop)<1.8 && abs(wrap(angleTo(drop)+camera.rotation.y))<.8))) {
+    return ['Gather '+names[drop.id].toLowerCase(),()=>gather(drop)];
+  }
+  if(waterNearby()) return ['Drink'+(qty('flask')?' & refill':''),drink];
+  const tent=closest(state.camp.filter(o=>o.id==='tent'),4);
+  if(tent) return ['Rest until dawn',()=>sleepAt(tent)];
+  if(nearCamp('fire',2)&&!needsBuild(t))return ['Cook at campfire',()=>openPage('Craft')];
+  return null;
+}
+function action(code) {
+  active=true;
+  if(code==='KeyB')scout();
+  else if(code==='KeyQ')scan();
+  else if(code==='KeyF') {
+    const o=localLoot();
+    if(o) gather(o); else scout();
+  } else if(code==='KeyR') {
+    if(waterNearby()) drink();
+    else if(qty('water')){use('water');tell('Water · '+qty('water')+' left');}
+    else tell('Find blue water sites on the map.');
+  } else if(code==='KeyT') {
+    const tent=closest(state.camp.filter(o=>o.id==='tent'),5);
+    if(tent) sleepAt(tent); else tell('Rest near a shelter.');
+  } else {
+    const a=interaction();
+    if(a) a[1](); else tell('Move closer to a marker or a sparkling resource.');
+  }
+  updateHud(); save();
+}
+document.addEventListener('click',e=>{
+  if(e.target===$('modal')) {closePage();return;}
+  const b=e.target.closest('button');
+  if(!b) return;
+  const d=b.dataset;
+  if('touch' in d){release();useTouch(!touch);renderPage(true);}
+  else if('mount' in d)startRide();
+  else if('practice' in d)startRide(true);
+  else if('retry' in d)restartLeg();
+  else if('dismount' in d)leaveBike();
+  else if(d.key&&!view&&!state.ride)action(d.key);
+  else if(d.open) openPage(d.open);
+  else if('close' in d) closePage();
+  else if('replay' in d) showFilm(d.replay==='end'?ending:opening,true);
+  else if(d.use) use(d.use);
+  else if(d.craft) craft(d.craft);
+  else if('move' in d) puzzleMove(+d.move);
+  else if('track' in d){state.tracked=+d.track; state.pin=null; save(); closePage();}
+  else if('pin' in d){state.pin=+d.pin<0?null:+d.pin; save(); closePage();}
+  else if('save' in d){ save(); b.textContent=storageOK?'Saved':'Storage unavailable'; }
+  else if('reset' in d) openPage('Reset');
+  else if('confirm' in d) beginRun(initial());
+  else if('export' in d) exportRun();
+  else if('import' in d) importRun();
+  else if('load' in d && pendingSave) beginRun(pendingSave);
+});
+
+let last=0,frame=0,scale=1,low=0,high=0,dirty=true,lastLight=-1;
+function redraw(){
+  dirty=true;
+  if(!frame) frame=requestAnimationFrame(update);
+}
+function resize(){
+  camera.aspect=innerWidth/innerHeight;
+  if(course){course.lens.aspect=camera.aspect;course.lens.updateProjectionMatrix();}
+  camera.updateProjectionMatrix();
+  const pixelBudget=touch?900000:1450000;
+  renderer.setPixelRatio(min(devicePixelRatio,touch?1.65:1.35,sqrt(pixelBudget/(innerWidth*innerHeight)))*scale);
+  renderer.setSize(innerWidth,innerHeight,false); redraw();
+}
+function move(dt){
+  const x=thumb.x+Number(keys.has('KeyD'))-Number(keys.has('KeyA'));
+  const z=thumb.z+Number(keys.has('KeyS'))-Number(keys.has('KeyW'));
+  const yaw=camera.rotation.y;
+  if(state.stamina<=.1) tired=true;
+  if(state.stamina>=30) tired=false;
+  sprinting=!!(x||z)&&!tired&&(keys.has('ShiftLeft')||keys.has('ShiftRight')||Math.hypot(thumb.x,thumb.z)>.95);
+  restore('stamina',dt*(sprinting?(done(7)?-5:-8):5));
+  const wading=inRiver(player.x,player.z)&&!ford(player.x,player.z);
+  const speed=(sprinting?3.65:1.85)*(wading&&!done(3)?.57:1);
+  desired.set(x*cos(yaw)+z*sin(yaw),0,z*cos(yaw)-x*sin(yaw)).clampLength(0,1).multiplyScalar(speed);
+  velocity.lerp(desired,1-Math.exp(-18*dt));
+  if(velocity.lengthSq()<.0001){ velocity.set(0,0,0); return; }
+  player.addScaledVector(velocity,dt);
+  for(const o of solids){
+    const dx=player.x-o.x,dz=player.z-o.z,d2=dx*dx+dz*dz;
+    if(d2<o.r*o.r && d2>0) {
+      const push=o.r/sqrt(d2)-1;
+      player.x+=dx*push; player.z+=dz*push;
+    }
+  }
+  player.x=clamp(player.x,-317,317); player.z=clamp(player.z,-317,317);
+  player.y=wading?1.32:1.55;
+  refreshWorld(); redraw();
+}
+function update(now){
+  frame=0;
+  const elapsed=last?now-last:16.7, dt=min(.09,elapsed/1000);
+  last=now;
+  if(film){
+    last=0;
+    if(reduceMotion||film.index===2||film.sequence===reunion||film.sequence===lastCall) drawShot(shotTime);
+    return;
+  }
+  if(state.ride)drawRide(now,dt);
+  else if(!view) move(dt);
+  if(dirty&&!state.ride) {
+    sky.position.copy(player);
+    renderer.render(scene,camera);
+    $('status').hidden=true;
+    dirty=false;
+    updateBearing();
+  }
+  if(frame){
+    low=elapsed>32?low+1:0; high=elapsed<19?high+1:0;
+    if((low>=10&&scale>.55)||(high>=100&&scale<1)){
+      scale=clamp(scale+(low>=10?-.15:.08),.55,1); low=high=0; resize();
+    }
+  } else last=0;
+}
+function updateBearing(){
+  const goal=target(), b=$('bearing');
+  b.hidden=!goal||dist(goal)<3.45;
+  if(goal&&!b.hidden) {
+    const angle=wrap(angleTo(goal)+camera.rotation.y);
+    const fov=2*Math.atan(Math.tan(camera.fov*PI/360)*camera.aspect);
+    const dx=Math.tan(clamp(angle,-fov/2,fov/2))/Math.tan(fov/2);
+    b.style.left=clamp(50+dx*50,7,93)+'%';
+    b.style.top=clamp(43+camera.rotation.x*74,25,67)+'%';
+    b.lastElementChild.textContent=(angle< -fov/2?'‹  ':'')+Math.ceil(dist(goal))+' m'+(angle>fov/2?'  ›':'');
+  }
+  const degrees=-camera.rotation.y*180/PI, start=Math.round(degrees/7.5);
+  for(let i=0;i<25;i++){
+    const tick=$('course').children[i], value=(start+i-12)*7.5;
+    tick.style.left='calc(50% + '+(value-degrees)*2.12+'px)';
+    const label=value%45===0?directions[((value/45)%8+8)%8]:'';
+    if(tick.textContent!==label) tick.textContent=label;
+  }
+}
+function updateHud(){
+  parked.visible=state.step===3;
+  parkedAtCache.visible=state.step>3;
+  if(state.ride)return;
+  const hr=state.time%24;
+  const two=n=>String(floor(n)).padStart(2,'0');
+  const text='Day '+(1+floor(state.time/24))+'　'+two(hr)+':'+two(hr*60%60);
+  if($('clock').textContent!==text) $('clock').innerHTML=icon(daylight()>.5?'sun':'moon')+text;
+  const t=task(),side=state.tracked;
+  $('chapter').textContent=state.pin!=null?'Map pin':side>=0?'Sidequest　·　'+(state.side[side]+1)+' / '+sideQuests[side].steps.length:
+    t?'Chapter 0'+(t.ch+1)+'　·　'+(t.i+1)+' / '+t.total:'Rescued';
+  $('title').textContent=state.pin!=null?target().name:side>=0?sideQuests[side].title:t?mainTitles[t.ch]:'Homeward bound';
+  $('goal').textContent=state.pin!=null?'Reach your pin to resume tracking.':t?t.action+(state.step>0||side>=0?' · '+destination().name:''):'Explore or check the journal for sidequests.';
+  if(state.pin==null && onBikeMission())$('goal').textContent='Find the red bike at Flight 612';
+  if(state.pin==null && signal()){
+    const n=state.readings.length;
+    $('goal').textContent='Locate the '+signal().name+' · '+(n>=3?'Signal locked':'Q scan '+n+'/3 · M map');
+  }
+  const main=side<0&&state.pin==null;
+  $('reason').textContent=main?storyGuide(t):'';
+  $('trailHelp').textContent=main&&needsBuild(t)?'B  Find supplies   ·   F  Gather   ·   C  Craft':main?'J  Story so far':'J  Return to story';
+  if(main&&needsBuild(t)&&!built(t)){
+    const cost=recipes[needsBuild(t)][0];
+    $('reason').textContent=Object.entries(cost).map(([id,n])=>names[id]+' '+min(n,qty(id))+'/'+n).join(' · ');
+  }
+  for(const id of stats){
+    const n=Math.ceil(state[id]);
+    $(id).style.setProperty('--value',n+'%'); $(id).title=id+' '+n;
+    $(id).setAttribute('aria-label',id+' '+n+' percent');
+  }
+  let line='';
+  const act=interaction(), loot=localLoot();
+  if(act) line='<kbd>E</kbd> '+act[0];
+  if(loot&&performance.now()<scoutUntil&&!act?.[0].startsWith('Gather')) line+='　<kbd>F</kbd> '+names[loot.id];
+  if(waterNearby()&&act&&!act[0].startsWith('Drink')) line+='　<kbd>R</kbd> Drink';
+  $('scout').textContent=supplyBearing();
+  if(!line && state.thirst<22) line='Thirst low　<kbd>R</kbd> Drink';
+  if(!line && state.hunger<22) line='Hunger low　<kbd>I</kbd> Eat';
+  if(!line && daylight()<.3 && !qty('lantern') && !nearCamp('fire')&&!nearCamp('tent')) line='Cold night · Find shelter or craft a lantern';
+  if(touch){
+    const q=$('quick'), label=signal()?'Scan':waterNearby()?'Drink':nearCamp('tent',4)?'Rest':'Craft';
+    labelButton('quick',label);
+    const gather=loot&&(performance.now()<scoutUntil||act?.[0].startsWith('Gather'));
+    $('find').dataset.key=gather?'KeyF':'KeyB';
+    labelButton('find',gather?'Gather':'Find');
+    if(label==='Craft'){q.dataset.open='Craft';delete q.dataset.key;}
+    else{delete q.dataset.open;q.dataset.key=label==='Scan'?'KeyQ':label==='Rest'?'KeyT':'KeyR';}
+    labelButton('interact',nearBike()?'Ride':'Use');
+    $('coach').hidden=state.seconds>25||!!$('scout').textContent;
+    $('trailHelp').textContent=needsBuild(t)?'Find supplies · Gather · Craft in your pack':state.seconds<70?'Drag farther on the left to run':'Open the journal for your story';
+    if(signal()&&state.pin==null)$('goal').textContent=$('goal').textContent.replace('Q scan','Scan').replace('M map','Map');
+    line=line.replaceAll(/<kbd>.*?<\/kbd> /g,'');
+  }
+  if($('prompt').innerHTML!==line) $('prompt').innerHTML=line;
+  $('hint').hidden=locked||state.seconds>70;
+  updateBearing();
+}
+function lighting(){
+  const level=daylight();
+  $('night').style.opacity=(1-level)*.88;
+  $('night').style.background=nearCamp('fire')?'radial-gradient(#ffbe79aa,#101341 77%)':
+    qty('lantern')?'radial-gradient(#ffe5b066,#1b2455 75%)':'#233361';
+  if(level!==lastLight){
+    lastLight=level;
+    scene.fog.color.copy(paint(0x53669b)).lerp(scene.background,level);
+    scene.fog.far=20+level*6; sky.material.color.copy(paint(0x526291)).lerp(paint(0xffffff),level);
+    redraw();
+  }
+}
+function tick(){
+  if(view||document.hidden||state.ride) return;
+  if(active) survive(.25);
+  if(!sprinting && state.stamina<100 && !frame) restore('stamina',1.25);
+  const site=closest(atlas,8);
+  if(site&&!state.visited.includes(site.id)){ state.visited.push(site.id);tell('Discovered  ·  '+site.name);save(); }
+  if(state.pin!=null&&dist(target())<4) {state.pin=null; tell('Map pin reached');}
+  for(const o of cacheModels){
+    const visible=!state.stamps.includes(o.place.id)&&dist(o)<22;
+    if(visible!==o.obj.visible) {o.obj.visible=visible;redraw();}
+  }
+  const s=signal(), visible=!!s && dist(s)<26;
+  if(lostItem.visible!==visible){
+    lostItem.visible=visible;
+    if(visible)lostItem.position.set(s.x,.16,s.z);
+    redraw();
+  }
+  lighting(); updateHud();
+}
+function look(dx,dy){
+  if(view||state.ride) return;
+  camera.rotation.y=wrap(camera.rotation.y-dx*.00265);
+  camera.rotation.x=clamp(camera.rotation.x-dy*.00265,-1.5,1.5);
+  redraw();
+}
+const bindings={KeyI:'Pack',KeyC:'Craft',KeyJ:'Journal',KeyM:'Map',KeyP:'Pause'};
+window.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat) return;
+  if(film){
+    if(e.code==='Escape'){e.preventDefault();endFilm();}
+    else if(['KeyE','Space','Enter','ArrowRight'].includes(e.code)){
+      if(e.code==='Enter'&&document.activeElement!==$('filmNext'))return;
+      e.preventDefault();nextShot();
+    }
+    return;
+  }
+  if(state.ride){
+    if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();if(view)closePage();else openPage('Ride');}
+    else if(!view&&/^Key[WASD]$|^Arrow/.test(e.code)){e.preventDefault();keys.add(e.code);redraw();}
+    return;
+  }
+  const page=bindings[e.code];
+  if(e.code==='Escape'){ if(view)closePage(); else if(!locked)openPage('Pause'); return; }
+  if(page){ if(page===view)closePage(); else openPage(page); return; }
+  if(view){
+    if(['Story','Chapter','Recap','Note'].includes(view)&&['KeyE','Enter','Space'].includes(e.code)&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();closePage();}
+    return;
+  }
+  if(/^Key[WASD]$|^Shift/.test(e.code)){active=true;keys.add(e.code);redraw();}
+  if(/^Key[BEFRTQ]$/.test(e.code)) action(e.code);
+});
+window.addEventListener('keyup',e=>{if(keys.delete(e.code)&&state.ride)redraw();});
+function suspendGame(){
+  release();save();
+  if(active&&!view)openPage('Pause');
+}
+window.addEventListener('blur',suspendGame);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendGame();else redraw();});
+if(mobileApp){
+  window.addEventListener('canopy-pause',suspendGame);
+  window.addEventListener('canopy-back',()=>{
+    if(film)endFilm();
+    else if(view)closePage();
+    else openPage('Pause');
+  });
+}
+window.addEventListener('pagehide',save);
+document.addEventListener('pointerlockchange',()=>{
+  locked=document.pointerLockElement===canvas;
+  if(!locked)release();
+  updateHud();
+});
+document.addEventListener('pointerlockerror',()=>tell('Drag to look around'));
+canvas.addEventListener('pointerdown',e=>{
+  if(locked||view||e.button!==0)return;
+  if(touch&&(state.ride||e.clientX<innerWidth*.5)){
+    if(thumb.id!==null)return;
+    active=true;thumb.id=e.pointerId;thumb.startX=e.clientX;thumb.startY=e.clientY;
+    thumb.lane=state.ride?.lane??0;
+    canvas.setPointerCapture(e.pointerId);return;
+  }
+  if(state.ride||drag)return;
+  canvas.focus(); drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}; canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove',e=>{
+  if(e.pointerId===thumb.id){moveThumb(e);return;}
+  if(locked||e.pointerId!==drag?.id||view) return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved&&abs(dx)+abs(dy)<3) return;
+  const gain=touch?1.7:1;
+  look(dx*gain,dy*gain); drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:true};
+});
+canvas.addEventListener('pointerup',e=>{
+  if(e.pointerId!==drag?.id)return;
+  const click=!drag.moved;
+  drag=null;
+  if(!click||locked||view||touch||e.pointerType!=='mouse') return;
+  active=true;
+  if(!canvas.requestPointerLock) {tell('Drag to look around');return;}
+  try {canvas.requestPointerLock()?.catch(()=>tell('Drag to look around'));} catch {tell('Drag to look around');}
+});
+canvas.addEventListener('lostpointercapture',e=>{
+  if(e.pointerId===thumb.id){liftThumb();redraw();}
+  if(e.pointerId===drag?.id)drag=null;
+});
+document.addEventListener('mousemove',e=>{if(locked)look(e.movementX,e.movementY)});
+window.addEventListener('resize',resize);
+refreshWorld(true); tick(); resize();
+if(state.ride)mountBike();
+else if(!state.prologue && state.step===0) showFilm();
+else if(state.step>0 && !state.finished) openPage('Recap');
+setInterval(tick,250);
+setInterval(()=>{
+  if(!active||view||document.hidden)return;
+  if(state.ride){save();return;}
+  for(const [k,t] of Object.entries(state.harvest)) if(t<state.seconds) {delete state.harvest[k];seenCell='';}
+  if(!seenCell) refreshWorld();
+  save();
+},10000);
+
+
+</script>
+</body>
+</html>
