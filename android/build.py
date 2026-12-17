@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
@@ -39,6 +40,11 @@ def bundle(dest):
             raise ValueError("Unexpected dependency content: " + name)
         shutil.copyfile(source, dest / name)
     page = (ROOT.parent / "index.html").read_text(encoding="utf8")
+    manifest = ET.parse(ROOT / "AndroidManifest.xml").getroot()
+    version = manifest.get("{http://schemas.android.com/apk/res/android}versionName")
+    code = manifest.get("{http://schemas.android.com/apk/res/android}versionCode")
+    page = page.replace("<small>Game paused</small>",
+                        f"<small>Game paused · v{version} ({code})</small>")
     start = page.index("const THREE = await import(")
     end = page.index("  .catch(error =>", start)
     page = page[:start] + "const THREE = await import('./three.module.min.js')\n" + page[end:]

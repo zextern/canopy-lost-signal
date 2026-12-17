@@ -29,22 +29,26 @@
   button { width:auto; height:auto; padding:10px 14px; border-radius:11px; display:inline-flex; align-items:center; justify-content:center; gap:8px; font:600 14px inherit; font-family:inherit; font-weight:600 }
   button:disabled { opacity:.52; cursor:auto }
   header button { width:40px; height:40px; padding:0; border-radius:50% }
-  #clock { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; padding-left:15px; border-left:1px solid #fff6; margin-right:auto; text-shadow:0 1px 4px #000 }
-  #clock svg { color:var(--gold); width:18px }
+  header {justify-content:flex-end}
   #shade { background:linear-gradient(145deg,#0214139e,transparent 32%),linear-gradient(#04171148,transparent 26%,transparent 74%,#04140fcc),radial-gradient(ellipse,transparent 53%,#03171329) }
   #night { position:fixed; inset:0; background:#041239; mix-blend-mode:multiply; pointer-events:none; opacity:0 }
   #hud { position:fixed; inset:0; pointer-events:none }
-  #course,#toast,#prompt,#bearing,#status { position:absolute; left:50%; transform:translateX(-50%); text-align:center }
-  #course { top:23px; width:270px; overflow:hidden; height:46px; mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent); text-shadow:0 2px 3px #000; font-size:13px; font-weight:700 }
-  #course span { position:absolute; transform:translateX(-50%); top:0; white-space:nowrap }
-  #course span:after { content:""; display:block; width:1px; height:7px; margin:5px auto; background:white }
-  #course span:empty:after { margin-top:23px; height:4px; opacity:.6 }
-  #course:after { content:""; position:absolute; top:31px; left:calc(50% - 5px); border:5px solid transparent; border-bottom:7px solid var(--gold) }
-  #mission { position:absolute; top:98px; left:28px; width:min(315px,44%); text-shadow:0 1px 5px #021613,0 1px 13px #021613; line-height:1.45 }
-  .tag,small { color:var(--lime); font-weight:700; text-transform:uppercase; letter-spacing:1.6px; font-size:11px }
-  #mission .tag { color:var(--gold) }
-  #mission strong { display:block; font-size:21px; letter-spacing:-.45px; margin:3px 0 }
-  #goal { font-size:14px; font-weight:500; line-height:1.4 }
+  #toast,#prompt,#bearing,#status { position:absolute; left:50%; transform:translateX(-50%); text-align:center }
+  #mission {position:absolute;top:20px;left:24px;gap:11px;padding:8px 13px;
+    text-align:left;line-height:1.3;max-width:min(380px,63vw);border-radius:14px;
+    color:#fffef3;background:#0a241fe6;box-shadow:0 2px 7px #04191233;border:1px solid #fbf8db36}
+  #mission:before {content:"";width:9px;height:9px;flex:none;background:var(--gold);
+    border:2px solid #1f392e;outline:1px solid var(--gold);transform:rotate(45deg);margin:0 3px}
+  #mission:after {content:"›";color:#d5e2ce;font-size:19px;margin-left:2px}
+  #mission span {display:block}
+  #mission #chapter {font-size:11px;color:var(--gold);font-weight:600}
+  #mission #goal {font-size:14px;font-weight:650;letter-spacing:.05px;margin-top:1px}
+  #hand button.suggested {outline:2px solid var(--gold);outline-offset:3px}
+  #hand button.suggested:not(.primary) {background:#354322f5;color:#ffebac}
+  #vitals .gauge {width:34px;height:34px;padding:2px}
+  #vitals .gauge svg {width:17px;height:17px}
+  #vitals .gauge.steady {opacity:.8}
+  .tag,small {color:var(--lime);font-weight:700;text-transform:uppercase;letter-spacing:1.6px;font-size:11px}
   #bearing { color:var(--gold); font-weight:700; font-size:13px; text-shadow:0 1px 4px #000; white-space:nowrap; top:42%; display:grid; justify-items:center; gap:5px }
   #bearing b { display:block; width:17px; height:17px; background:var(--gold); border:3px solid #483813; outline:2px solid var(--gold); transform:rotate(45deg); box-shadow:0 1px 8px #382e0f }
   #bearing em { font-style:normal; padding:3px 7px; border-radius:6px; background:#15221acc; margin-top:6px }
@@ -91,16 +95,13 @@
   #board button { aspect-ratio:1; font-size:20px; padding:0; border-radius:8px }
   #board .lit { color:#193722; background:var(--lime) }
   #feedback { color:var(--gold); margin-top:12px }
-  @media(max-width:1150px) { #hint { bottom:87px } #prompt { bottom:125px } #course { width:174px; left:56% } }
+  @media(max-width:1150px) { #hint {bottom:87px} #prompt {bottom:125px} }
   @media(max-width:720px) {
     header { top:12px; inset-inline:14px; gap:6px }
     header button { width:35px; height:35px }
     h1 { font-size:20px; margin:0 }
     .logo { width:24px }
-    #clock { font-size:11px; gap:5px; padding-left:7px }
-    #course { display:none }
-    #mission { left:16px; top:70px; width:78% }
-    #mission strong { font-size:18px }
+    #mission {top:12px;left:14px}
     #vitals { left:13px; gap:6px }
     #actions { right:13px; gap:5px }
     #actions button { padding:0 7px; height:36px }
@@ -118,9 +119,8 @@
   #vitals { pointer-events:auto }
   #page canvas { cursor:crosshair }
   #atlas { max-height:56vh; object-fit:fill }
-  #clock { font-variant-numeric:tabular-nums }
   /* Story sequences run on the same WebGL canvas as the playable valley. */
-  body.story #hud,body.story #shade,body.story #night,body.story #clock,body.story header [data-open] {display:none}
+  body.story #hud,body.story #shade,body.story #night,body.story header [data-open] {display:none}
   body.story h1 {margin-right:auto}
   body.story header {z-index:8; inset:4vh 4vw auto; text-shadow:0 2px 8px #001900}
   body.story #view {cursor:default}
@@ -144,9 +144,26 @@
   @keyframes fadeIn {from{opacity:.1;transform:translateY(10px)}}
   #film.flash:before {content:'';position:absolute;inset:0;background:#fff7d8;pointer-events:none;animation:flash .8s forwards}
   @keyframes flash {0%{opacity:.8}20%{opacity:.6;background:#040f14}100%{opacity:0}}
-  #reason {color:#edf3db;font-size:13px;margin-top:6px;font-weight:500}
-  #mission {background:linear-gradient(90deg,#021b19ad,transparent);padding:10px 20px 12px 16px;border-left:2px solid var(--gold)}
-  #trailHelp {display:inline-block;margin-top:7px;font-size:12px;color:#e0f9b4}
+  .brief {display:grid;grid-template-columns:1.12fr 1fr;gap:20px;align-items:center;margin-bottom:16px}
+  .brief h2 {font-size:23px;margin:6px 0 8px}
+  .brief p {font-size:15px;color:#eef5e9;margin:0}
+  .brief .next {border-radius:15px;padding:18px;color:#fff8dc;background:#294335;border:1px solid #d5b96e59}
+  .brief .next small,.featured b {color:var(--gold)}
+  .brief .next p {font-size:14px;color:#d2e3ce}
+  .taskInfo {margin:8px 0}
+  .recent {margin:10px 0 13px}
+  .recent summary {cursor:pointer;color:#d3e6d2;font-size:14px}
+  .recent p {margin:8px 0}
+  #panel.reading #tabs {display:none}
+  .reading #page {padding:24px}
+  #page .featured {background:#253f34;border-radius:12px;padding:12px;margin:4px 0 9px}
+  @media(max-width:590px){.brief {grid-template-columns:1fr;gap:10px}}
+  @media(max-height:460px){
+    .brief {gap:14px;margin-bottom:10px}
+    .brief p {font-size:14px}
+    .brief .next {padding:12px 14px}
+    .brief h2 {margin:4px 0}
+  }
   .narrative {border-radius:12px;background:linear-gradient(122deg,#25493b,#102e2c);padding:22px;margin-bottom:19px;position:relative;overflow:hidden}
   .narrative h2 {font-size:34px; margin:9px 0;color:#fffbe6}
   .narrative p {color:#eff5e8; font-size:16px;line-height:1.55}
@@ -167,7 +184,6 @@
     #film p {font-size:16px}
     #film h2 {font-size:39px}
     #filmLabel {font-size:10px}
-    #reason {font-size:12px}
   }
   @media(max-height:540px) {
     #film {padding-bottom:4vh}
@@ -178,10 +194,10 @@
   }
   @media(prefers-reduced-motion:reduce) { #filmCopy.enter,#film.flash:before {animation:none; opacity:1} #film.flash:before{display:none} }
   /* Phone controls stay outside the centre of the view. */
-  #walkPad,#rideHud,.riding #hud,.riding #night,.riding #clock {display:none}
+  #walkPad,#rideHud,.riding #hud,.riding #night {display:none}
   .touch #walkPad,.riding #rideHud {display:block;position:fixed;inset:0;pointer-events:none}
   .touch {--safeL:max(16px,env(safe-area-inset-left));--safeR:max(16px,env(safe-area-inset-right));--base:max(15px,env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
-  .touch #hint,.touch #actions kbd,.touch #actions span,.touch #prompt kbd,.touch #course,.touch #full {display:none}
+  .touch #hint,.touch #actions kbd,.touch #actions span,.touch #prompt kbd,.touch #full {display:none}
   .touch header {top:12px;inset-inline:var(--safeL) var(--safeR)}
   .touch header button,.touch #actions button {width:42px;height:42px;padding:0;border-radius:50%;background:#0b2824c7}
   .touch #actions {right:calc(var(--safeR) + 103px);top:12px;bottom:auto;gap:7px}
@@ -189,7 +205,9 @@
   .touch .gauge {width:36px;height:36px}
   .touch #prompt {bottom:var(--base);max-width:43%;font-size:13px;padding:6px 12px}
   .touch #scout {bottom:72px;font-size:12px;max-width:48%;white-space:normal;text-align:center}
-  .touch #mission {top:65px;left:var(--safeL)}
+  .touch #mission {top:12px;left:var(--safeL);max-width:min(350px,calc(100vw - var(--safeL) - var(--safeR) - 260px));padding:7px 12px;min-height:44px}
+  .touch #mission #goal {font-size:13px}
+  @media(max-width:570px){.touch #mission {top:62px;max-width:89vw}}
   .touch #view {cursor:default}
   .touch button {touch-action:manipulation}
   #hand {position:absolute;right:var(--safeR);bottom:var(--base);width:148px;height:143px}
@@ -212,7 +230,7 @@
   .touch .narrative h2 {font-size:25px}
   .touch .narrative p {font-size:15px}
   @media(max-width:610px){
-    .touch #clock,.touch h1 {display:none}
+    .touch h1 {display:none}
     .touch .logo {margin-right:auto}
     .touch #prompt,.touch #coach {bottom:168px;max-width:89vw}
     .touch #scout {bottom:220px;max-width:90vw}
@@ -237,14 +255,13 @@
     .touch #actions button {min-width:40px}
   }
   @media(max-height:500px) {
-    .touch #mission {top:62px;left:var(--safeL);width:46%;line-height:1.25}
-    .touch #mission strong,.touch #trailHelp {display:none}
-    .touch #reason,.touch #goal {font-size:12px}
+    .touch #vitals {gap:5px}
+    .touch #vitals .gauge {width:30px;height:30px}
+    .touch #vitals .gauge svg {width:16px;height:16px}
     .touch #scout {bottom:74px;width:44%;font-size:12px}
     .touch #prompt,.touch #coach {bottom:var(--base);max-width:43%}
     .touch #toast {top:39%;max-width:55%;font-size:12px}
     .touch #actions span {display:none}
-    .touch #vitals .gauge {height:34px;width:34px}
     .touch #rideHint {bottom:12px;max-width:52%;padding:7px 13px;font-size:12px}
     .touch #page h2 {font-size:21px}
     .touch #film p {max-width:85vw}
@@ -254,6 +271,70 @@
     .riding header {justify-content:flex-end;top:10px;right:10px}
     #rideCard {top:10px;left:12px;transform:none;width:min(340px,64vw);padding:8px 12px;font-size:12px}
   }
+  #cycle {left:3px;top:2px;color:var(--lime)}
+  #hand button[hidden],body.indoors #hud,body.indoors #night,body.indoors #tabs,body.indoors header {display:none}
+  #warning {position:absolute;left:50%;transform:translateX(-50%);bottom:26%;max-width:64%;text-align:center;
+    background:#491e1af0;border:1px solid #ffbf75;color:#ffe4ab;padding:8px 16px;border-radius:16px;font-weight:700}
+  #warning:empty {display:none}
+  .indoors #modal {align-items:end;background:linear-gradient(transparent 40%,#361e1299)}
+  .indoors #panel {width:auto;border-color:#ffce8277;background:#201e17ef}
+  .indoors #page {padding:10px 16px 14px}
+  .indoors .row {margin-top:5px}
+  .postcard {background:linear-gradient(130deg,#205551,#383030);border:1px solid #f4c57088;
+    padding:15px 18px;border-radius:15px;color:var(--gold)}
+  .postcard h2 {margin:4px 0;color:#fffce8}
+  .stampArt {float:right;width:66px;height:66px;border:2px dashed #d5914f;background:#ffe39a;color:#22483a;
+    display:grid;place-items:center;border-radius:50%;transform:rotate(-12deg)}
+  .stampArt svg:not(.logo) {width:39px;height:39px}
+  #panel.letter #tabs {display:none}
+  .letter #page>.row {margin:8px 0 0}
+  @media(min-width:600px) and (max-height:540px) {
+    .letter #page {display:grid;grid-template-columns:36% 1fr;gap:12px;align-items:start;padding:15px}
+    .letter #page h2 {font-size:19px}
+    .letter .postcard p {font-size:13px;line-height:1.4;margin:8px 0 2px}
+    .letter .postcard .stampArt {display:none}
+    .letter .row {gap:7px;margin:7px 0 0}
+    .letter .row button {padding:8px 11px}
+  }
+  @media(max-height:530px){
+    #warning {max-width:44%;font-size:12px;bottom:19%}
+    #page .narrative {padding:12px 16px;margin-bottom:10px}
+    #page .narrative p {margin:6px 0;font-size:14px}
+    .postcard {padding:9px 15px}
+    .stampArt {width:50px;height:50px}
+  }
+  body:not(.intro) header .logo,body:not(.intro) header h1 {display:none}
+  .touch #toast {top:19%;max-width:55%;padding:6px 12px;border-radius:10px}
+  .touch #hand button.suggested {outline-offset:2px}
+  #position {position:absolute;left:var(--safeL,25px);bottom:calc(var(--base,26px) + 43px);
+    padding:5px 9px;border-radius:12px;background:#071f20cf;color:#f4f7e9;font:600 11px/1.2 system-ui;
+    letter-spacing:.25px;font-variant-numeric:tabular-nums;border:1px solid #edffdd38}
+  #position b {color:#ffd269;margin-right:6px}
+  #bearing {gap:3px;z-index:1;pointer-events:none}
+  #bearing b {display:grid;place-items:center;transform:none;box-sizing:border-box;color:#fff5a0;
+    width:37px;height:37px;background:#1b2b1cbd;outline:0;border-radius:50%;border:2px solid #ffd557;
+    box-shadow:0 0 0 4px #ffc94436,0 2px 6px #071a14a8;font-size:25px;line-height:1}
+  #bearing b:empty:after {content:"";width:12px;height:12px;background:#ffdf6e;transform:rotate(45deg);box-shadow:0 0 6px #ffc545}
+  #bearing em {margin-top:2px;border:1px solid #ffda804f;font-size:12px;line-height:1.2;background:#10221cee}
+  #hand button.suggested {outline:3px solid #ffcf50;box-shadow:0 0 0 7px #ffbb3d4f}
+  #hand button.suggested:not(.primary){background:#513e17;color:#fff6cb}
+  #hand button.suggested:after,#bearing b:after {pointer-events:none}
+  @media(prefers-reduced-motion:no-preference) {
+    @keyframes beaconPulse {0%,100%{box-shadow:0 0 0 3px #ffc64145,0 1px 4px #0008}50%{box-shadow:0 0 0 8px #ffc64166,0 1px 6px #0008}}
+    #bearing b,#hand button.suggested {animation:beaconPulse 1.7s ease-in-out infinite}
+  }
+  .pulling #hud,.pulling header,.pulling #tabs,.pulling #night,.pulling #shade {display:none}
+  .pulling #modal {background:linear-gradient(transparent 50%,#00191275);align-items:end}
+  .pulling #panel {max-width:620px;width:96%;background:#0d2825ed}
+  .pulling #page {padding:12px 18px}
+  .pulling #page strong {display:block;color:#fffde2;font-size:14px}
+  .pulling button {min-height:46px;min-width:73px}
+  .lineMeter {height:14px;border-radius:8px;position:relative;margin:9px 5px 3px;
+    background:linear-gradient(to right,#65837a 30.7%,#ffce57 30.7% 69.3%,#65837a 69.3%)}
+  #bead {position:absolute;top:50%;left:4%;transform:translate(-50%,-50%);width:20px;height:20px;border:3px solid #263937;background:#fff;border-radius:50%}
+  #bead.ready {background:#9dffac;box-shadow:0 0 0 3px #fff9}
+  .bellNote {display:inline-block;padding:8px 14px;border-radius:16px;color:#ffe4a2;border:1px solid #ffda80;margin:5px 6px 4px 0}
+  .bellNote.played {color:#172f23;background:var(--lime);border-color:var(--lime)}
 </style>
 </head>
 <body>
@@ -264,7 +345,7 @@
     <path d="M5 32C-3 14 14 3 37 3c-1 5-2 9-3 12l-12 4 10-1c-1 4-4 8-6 10l-12 .5 8 3c-4 3-10 4-14 2C13 24 22 15 30 9 19 15 10 24 5 32Z"/>
     <path d="M2 40C6 30 16 20 24 15 14 24 8 33 6 40Z"/>
   </svg>
-  <h1>Canopy</h1><div id="clock"></div>
+  <h1>Canopy</h1>
   <button data-open="Pause" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14" stroke-width="3"/></svg></button>
   <button id="sound" aria-label="Enable jungle sounds" title="Enable jungle sounds" aria-pressed="false">
     <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
@@ -274,17 +355,20 @@
   </button>
 </header>
 <div id="hud">
-  <div id="dot"></div><div id="course"></div>
-  <div id="mission"><div class="tag" id="chapter"></div><strong id="title"></strong><div id="goal"></div><div id="reason"></div><span id="trailHelp"></span></div>
+  <div id="dot"></div>
+  <button id="mission" data-open="Recap" title="Open story and instructions"><span><span id="chapter"></span><span id="goal"></span></span></button>
   <div id="scout"></div>
-  <div id="bearing"><b></b><em></em></div>
+  <div id="position" aria-label="Compass and map coordinates"></div>
+  <div id="bearing"><b id="turn"></b><em></em></div>
   <div id="vitals"></div>
   <div id="hint"><kbd>W A S D</kbd> Move　 Drag to look　 <kbd>E</kbd> Interact</div>
   <div id="actions"></div>
   <div id="prompt"></div><div id="toast" role="status"></div>
+  <div id="warning" role="status"></div>
   <div id="walkPad">
     <div id="coach">Drag left side to walk　·　Swipe right side to look</div>
     <div id="hand">
+      <button id="cycle" hidden data-key="KeyV"></button>
       <button id="find" data-key="KeyB">Find</button>
       <button id="quick" data-open="Craft">Craft</button>
       <button id="interact" class="primary" data-key="KeyE">Use</button>
@@ -292,7 +376,7 @@
   </div>
 </div>
 <section id="rideHud" aria-label="Bicycle trail">
-  <div id="rideCard"><div><span id="routeName">South Cache</span><span id="remaining"></span><b id="starCount"></b></div>
+  <div id="rideCard"><div><span id="routeName">South Lookout</span><span id="remaining"></span><b id="starCount"></b></div>
     <progress id="routeBar" aria-label="Distance travelled"></progress></div>
   <div id="rideNotice" role="status"></div><div id="rideHint"></div>
   <button id="pedal" class="primary">Pedal</button>
@@ -866,7 +950,7 @@ document.addEventListener('fullscreenchange',()=>{
 });
 
 // Optional synthesized forest ambience. No audio files or autoplay.
-let audio, chirps;
+let audio, chirps, rush;
 function forestSounds() {
   audio=new AudioContext();
   const buffer=audio.createBuffer(1,audio.sampleRate*5,audio.sampleRate);
@@ -874,10 +958,14 @@ function forestSounds() {
   for(let i=0;i<samples.length;i++) samples[i]=random(-.08,.08);
   const breeze=audio.createBufferSource(), filter=audio.createBiquadFilter();
   breeze.buffer=buffer; breeze.loop=true; filter.frequency.value=640;
+  rush=audio.createGain();rush.gain.value=.015;
+  const riverFilter=audio.createBiquadFilter();
+  riverFilter.type='bandpass';riverFilter.frequency.value=1470;riverFilter.Q.value=.45;
+  breeze.connect(riverFilter).connect(rush).connect(audio.destination);
   breeze.connect(filter).connect(audio.destination); breeze.start();
 }
 function birds() {
-  const pitch=random(1300,2600);
+  const pitch=nightTime()?random(460,760):random(1300,2600);
   for(let i=0;i<3;i++) {
     const t=audio.currentTime+i*.16, voice=audio.createOscillator(), gain=audio.createGain();
     voice.frequency.setValueAtTime(pitch+i*110,t);
@@ -916,34 +1004,34 @@ const mainTitles=['Smoke above the trees','The blue trail','The mirror road','Th
 // [site, action, field note, supplies consumed, field puzzle]. Equipment stays in the pack.
 const stories=[
  [
-  [24,'Play the orange flight recorder','Flight recorder · 07:41. Mara’s voice cuts through the static. “Ren, the nose section’s in the river. I can walk. Light a fire by the tail so I know you’re out.” The recorder pouch holds three stones and a cargo scanner.'],
-  [24,'Build a campfire near the wreck','The smoke clears the canopy. A mirror flashes back from the river. Three short flashes. I answer once with the recorder lid. Rain starts spotting the paper map. I need a dry place to open it.'],
-  [24,'Build a shelter near the wreck','The map peels open under the shelter. Mara marked the ranger trail with stars and circled a red cargo net at South Cache. Our spare radio! I spot a red trail bike by the wreck. I buckle the helmet and test the brakes.'],
-  [31,'Ride the ranger trail','I park at South Cache and open the red net. The radio is crushed. Then my scanner chirps. The luggage tags still work! If I track their signal, I can match them to the cases at Fig Hollow.'],
-  [23,'Match the luggage tags','Mara packed a ranger’s key and my old headphones. She knew I’d recognise the three knocks. A tag on the key gives the address of the ranger station.',{},'pairs'],
-  [17,'Read the ranger log','A note in the ranger log reads, “Kit Imani missed the last boat. Waiting at the high pad for Flight 612.” He’s still out there. The only chart of the flooded crossings hangs at Weaver Camp.'],
-  [26,'Salvage the river chart','I fix the leaking roof and unroll the chart. An old hand line connects the helipad to Jade River. I need a flask before I leave the crossing.',{leaves:8,cord:2}],
-  [25,'Fill a flask at the crossing','There’s orange tape around the bridge post. Mara uses it to seal our field cases. One of them is still sending a pulse downstream, near Reed Bank.',{flask:1}],
-  [32,'Stabilise the floating case','I lash the case to a float. The lamp inside is dead, but its memory card is dry. There’s a charging socket at Boat Landing.',{sticks:6,cord:2}],
-  [39,'Restore the case lights','Mara’s recording plays. “I saw your smoke. Kit’s calling from upriver. I’m going after him. Follow the white cuts in the fallen tree.” She sounds out of breath.',{},'switch'],
-  [38,'Read the marks on the trunk','The marks show how to bypass the flooded ford. Beside them, a metal tag gives the code for a spare receiver coil. I need it to hear the forecast at Weather Hut.'],
-  [37,'Patch the weather receiver','The forecast says the river will swallow the lower trail. Then I hear Mara. “Ren, I’ve got Kit. The bridge is out. Follow the patrol marks.” I pack the receiver. Its cracked seal won’t last in the rain.',{scrap:4,cord:2},'code']
+  [24,'Play the orange emergency recorder','“Ren, it’s Mara. I heard someone calling from the river. I’m going to look for Kit. When you wake up, send up smoke.” I find three stones and a rescue scanner in the pouch.'],
+  [24,'Build a campfire near the wreck','My smoke rises above the trees. Three flashes come back. Mara saw it! Then the first heavy drops hit our paper map.'],
+  [24,'Build a shelter near the wreck','Under the roof I can read Mara’s pencil marks. She drew a red net south of the plane. That’s where our radio parachute came down.'],
+  [31,'Free the parrot from the net','The parrot flies east. The radio case has torn free of the net. A strip of orange canvas trails into the river. My scanner can find the beacon inside.'],
+  [32,'Pull the radio ashore','I drag the case onto the bank and pop the seal. Three small knocks come through the speaker. “Dad? It’s getting dark under here.”'],
+  [32,'Answer Kit on the radio','Kit whispers, “I’m hiding under a roof. There’s a bell. Two low notes and one high one.” Downstream, the wind catches the bells at Boat Landing.'],
+  [39,'Listen at the landing','Two low notes. One high. This is the right place! Kit needs a light to show him where to wait.'],
+  [39,'Turn on the landing lamp','A yellow raincoat moves between the reeds. I can see Kit! Mara is searching farther upstream. I need to call her back.',{},'switch'],
+  [39,'Call Mara with the bells','The last note hangs over the water. Branches snap on the other bank. “Kit! Stay where you are!” It’s Mara.'],
+  [39,'Watch the far bank','Mara reaches Kit. The flooded lower trail keeps us apart. They’re heading for the upper caves. My radio can’t reach through the ridge. I need a bigger aerial.'],
+  [38,'Unclip the emergency aerial','The aerial is intact. A thick cable runs west from the tree to Weather Hut. My last battery should power the radio.'],
+  [37,'Power the weather radio','“Ren, he’s safe. He kept his hand on the bell rope until I got there.” Mara’s voice fades. “Follow our blue trail. Meet us at Echo Cave.” Rain trickles into the radio.']
  ],
  [
-  [30,'Collect waterproof resin','The resin quiets the hiss. A patrol number appears under the gasket, along with a three-toed bird. I’ve seen that mark on Split Boulder.',{mallet:1,leaves:6}],
-  [22,'Check the survey marker','The rubbing reveals an arrow. Follow the bird uphill to Moss Garden. The last line warns that the handrail has fallen away.',{leaves:4}],
-  [16,'Bind the broken guide rail','I lash the rail in place. Under a loose post is a list of patrol keys. One still has a live tag. It opens the crossing register at Otter Bend.',{cord:3,sticks:8}],
-  [18,'Decode the patrol box','Two fresh signatures. Mara Venn and Kit Imani. Kit drew a little square beside his name. The key says it means the wire at High Ford has gone dead.',{},'pairs'],
-  [11,'Test the upstream line','The wire carries a faint tapping, too regular for rain. Someone drew the water level at which the upper trail opens. The original scale is at Sunken Ruins.',{scrap:3},'switch'],
-  [12,'Find the flood record','The flood line is a handspan above my head. If the water is still climbing, the pair could be cut off. I can check it from East Lookout.'],
-  [5,'Install a rain gauge','Something silver flickers behind Whitewater Falls. Before I try to reach it, I need the missing dial from the gauge at Springhead.',{flask:1,scrap:3,cord:2}],
-  [3,'Reassemble the gauge dial','The needle drops below the mark. The rock shelf at the falls is clear. I’ll need a line to get to that flash of silver.',{},'dial'],
-  [4,'Secure a line at the falls','Mara’s mirror is tied to a vest. Inside the seam is a brass key stamped TIN ROOF. Someone has scratched a tiny bird into the metal.',{cord:5,mallet:1}],
-  [2,'Open the pump shed','The shed holds a map of a dry conduit under the valley. A spillway at Wind Shrine controls the entrance.',{},'code'],
-  [9,'Reset the spillway controls','A hatch slides clear. There’s blue chalk on the ladder. My recorder light barely reaches the first rung. The ranger kept lamp plans at the station.',{resin:3,scrap:4},'switch'],
-  [17,'Find the spare lantern plans','I make a sketch of the lamp. A note suggests mounting a reflector in the quarry to light the route into the cave.'],
-  [8,'Set a reflector in the quarry','In the beam, three blue circles appear on the rock. The last one frames the mouth of Echo Cave.',{lantern:1,stone:8}],
-  [15,'Enter the lit gallery','A message in Mara’s hand. “Taking Kit through the upper tunnel. Follow his blue marks.” The chalk trail forks. Only one branch runs past the blue mineral pool.',{lantern:1}]
+  [30,'Seal the radio with tree resin','I press amber resin around the crack. The hiss stops. “Look for a blue hand,” Kit says. “I made the first one under the big fig tree.”'],
+  [23,'Find Kit’s blue handprint','His little hand points northeast. Under it, in pencil, “The ranger keeps a light for anyone who gets lost.”'],
+  [17,'Take the ranger’s lantern','I take a lantern and a folded map. Someone drew a family of otters by the crossing. From the east comes a thin, frightened squeak.'],
+  [18,'Find the frightened pup','An otter pup is caught in a fishing line. Its mother keeps diving beside it. The line goes tight every time the water surges.'],
+  [18,'Pull the line free','The pup tumbles into its mother’s paws. As they swim north, I see blue chalk on a post at High Ford. The water has nearly covered it.'],
+  [11,'Read the flood gauge','The level is falling. A stone path is appearing below the falls. Someone tied a strip of Mara’s scarf around the rail.'],
+  [4,'Search behind the falls','Inside a dry pocket I find Mara’s mirror and a note. “We’re above the falls. If you see our light, answer from the spring.”'],
+  [3,'Catch the light in the mirror','Kit answers with one flash, then two more in a hurry. He’s still there. A brass key is taped to the mirror. It reads TIN ROOF.'],
+  [2,'Unlock the pump shed','A map on the door shows a dry path under the hill. The old sluice gate is stuck open.'],
+  [9,'Close the sluice gate','The rushing water slows to a trickle. Three bells hang from the gate. Each has a dab of blue chalk.',{},'switch'],
+  [9,'Play Kit’s bell signal','The echo comes back from the southwest. In the dark I can just make out a trail of blue marks.'],
+  [15,'Light the cave entrance','A little blue hand appears in the light. The path splits. I hear a faint cough.',{lantern:1}],
+  [15,'Read the letter in the cave','“We tried to wait,” Mara wrote. “The flood reached our boots. We’re taking the upper tunnel. Follow Kit’s chalk to the pool.”'],
+  [15,'Trace the blue chalk','Kit drew an arrow behind the letter. It leads past the mineral pool. I hear a second echo. It’s my own voice coming back from the other tunnel.']
  ],
  [
   [14,'Read the coloured strata','A small handprint stains the wet rock. Kit’s fingers left five blue streaks heading toward Bat Ridge. I can hear stones falling up there.',{},'pairs'],
@@ -958,10 +1046,10 @@ const stories=[
   [29,'Sort the ledger pages','Kit’s writing fills the last page. “Dad said he’d wait for my knock. He took the boat radio. I need the mirror facing west.”',{},'pairs'],
   [21,'Calibrate the west mirror','I send three short flashes. One long reply comes from the southeast. It’s too far to see who answered. Survey Post has binoculars.',{glass:1},'dial'],
   [35,'Refit the binocular stand','The lenses show two bedrolls under the eaves of Weather Hut. There’s a drawing pinned to the door.',{mallet:1,stone:10,cord:3}],
-  [37,'Retrieve Kit’s drawing','Kit drew himself and Mara next to a red book. “Dad’s tide book has the boat’s listening channel. Start at South Lookout.” At the bottom he drew three dots and a dash.']
+  [37,'Retrieve Kit’s drawing','Kit drew himself and Mara next to a red book. “Dad’s tide book has the boat’s listening channel. Start at South Lookout.” On the back, he drew me on a red bike. Outside, under a tarp, I find the very same bike and a helmet.']
  ],
  [
-  [44,'Search the lookout shelves','The shelf is empty. A checkout slip names the coastal survey team, last posted at Storm Point.'],
+  [44,'Ride to South Lookout','I ring the bell as I coast under the lookout. From the far side of the valley, a much smaller bell rings back. Kit! On the empty shelf I find a checkout slip. The survey team took the tide book to Storm Point.'],
   [42,'Recover the southern bearings','I reverse the bearings on a salt-stained card. They lead inland to the mill archive. The key is a tagged metal cylinder.',{},'code'],
   [28,'Unseal the mill archive','A photograph shows the book in a mail crate on a cart. I recognise the huge fallen tree behind it.',{spade:1,cord:2}],
   [38,'Repair the field cart','The cart tips upright, spilling a bundle of red route flags. The last one carries a shipping number for River Mouth.',{mallet:1,sticks:10,scrap:5}],
@@ -1011,27 +1099,126 @@ const stories=[
 ];
 const story=stories.flatMap((rows,ch)=>rows.map(([site,action,note,cost={},puzzle],i)=>
   ({site,action,note,cost,puzzle,ch,i,total:rows.length})));
+// Supplies left along the route take the place of repeated bulk gathering.
+for(const t of story)for(const id of ['sticks','stone','leaves','cord','scrap','resin','wire','cell']){
+  if(t.cost[id]>1)t.cost[id]=Math.ceil(t.cost[id]/2);
+}
+// Interactive scenes replace some of the field boards. Each action changes
+// the scene in place, without spending supplies until the last interaction.
+const scenes=new Map([
+  [story[3],['A sound under the net',[
+    ['Something is moving under the red cord. A small green parrot has caught one foot.','Loosen the knot'],
+    ['It climbs onto my wrist. We sit like that for a moment, both shaking a little.','Offer a branch'],
+    ['The parrot hops off, whistles and lifts into the trees. Only a torn strap hangs from the net.','Check the strap']]]],
+  [story[6],['Under the wind',[
+    ['Rain rattles on the roof. Beyond it I hear two deep notes and a little bright one.','Cup my hands to listen'],
+    ['“That’s it!” Kit cries over the radio. “I can see a lamp but it’s out.”','Find the switch']]]],
+  [story[13],['Under the fig tree',[
+    ['A blue smear on a root. Heavy drops are washing it away.','Shield the print'],
+    ['Five fingers. One of them points straight at the ranger station.','Trace the little hand']]]],
+  [story[19],['Across the spray',[
+    ['A light blinks on the ridge. Kit is watching for me.','Lift Mara’s mirror'],
+    ['My hand shakes. I rest my elbow on a warm rock and line up the reflection.','Flash back once']]]],
+  [story[25],['The dark between us',[
+    ['My lantern throws two shadows on the cave wall. The small one is a chalk outline with a hand held up.','Put my hand against his'],
+    ['My palm fits around the little blue hand. At the bottom of the wall I feel another fold of paper.','Unfold Kit’s letter']]]],
+  [story.find(t=>t.action==='Calibrate the west mirror'),['One light across the valley',[
+    ['I catch the sun on the rim of the mirror. A single flash could be the river. Three means it’s us.','Send the first flash'],
+    ['Two birds lift off from the ridge.','Send the second flash'],
+    ['I hold my breath. Please be there, Kit.','Send the last flash']]]],
+  [story.find(t=>t.action==='Dig out the red book'),['Inside the tide book',[
+    ['Someone drew a new line for every birthday. At seven, Kit was almost as tall as the wheel.','Turn to this year'],
+    ['There’s a blank beside the next birthday. In the margin, a little envelope marked “For my first mate”.','Keep it safe for Kit']]]],
+  [story.find(t=>t.action==='Check the river repeater'),['A game on the wire',[
+    ['Three taps. I lift my hand to answer. Three more. Then a tiny sneeze.','Sneeze back'],
+    ['A burst of giggles. “Ren! That was a REAL sneeze!”','Knock once for Kit']]]],
+  [story.find(t=>t.action==='Retrieve Flight 612’s plate'),['One last walk around',[
+    ['My seat belt is still hanging exactly where I left it. In the seat pocket I find our paper checklist.','Read the last line'],
+    ['“Before leaving, count everyone twice.” I count Mara and Kit. For once, I remember to count myself too.','Take the plate home']]]]
+]);
+let sceneBeat=0;
+function scenePage(){
+  const [name,beats]=scenes.get(task()),[line,act]=beats[sceneBeat];
+  return '<div class="narrative"><div class="eyebrow">'+destination().name+' · '+(sceneBeat+1)+' / '+beats.length+'</div><h2>'+name+'</h2><p>'+line+'</p></div>'+button(act,'data-scene',true);
+}
+function playBeat(){
+  if(view!=='Moment')return;
+  if(++sceneBeat===scenes.get(task())[1].length){
+    if(task()===story[19]||task().action==='Check the river repeater')knock(1);
+    finishTask();
+  }else renderPage();
+}
 // Short, spoiler-safe chapter summaries. The previous field entry supplies the current lead.
 const chapters=[
- ['Smoke above the trees','Find Mara and pick up Kit before the river cuts off the trails.','Mara and I flew in for Kit Imani, the last boy waiting for evacuation. Our plane broke apart over the trees. I woke up by the tail.'],
- ['The blue trail','Follow Mara and Kit to high ground.','Mara reached Kit, but the lower bridge washed away. The patrol left a route through the hills. I need to find it before the next swell.'],
- ['The mirror road','Trace the pair through the cave and get an answer from them.','Kit marked the tunnel in blue chalk. We can still reach each other with our three-knock signal if I can find a way to send it across the ridge.'],
- ['The red tide book','Recover the radio channel for Kit’s father.','Kit’s drawing led me to his father’s tide book. It holds the channel we need to call the boat, but the survey archives were moved during the flood.'],
- ['Three towers','Reconnect the valley so Kit can reach his father.','Mara and Kit are at the helipad. We know the boat’s name, Kestrel, and its listening channel. Three old towers can carry our voices over the ridge.'],
- ['The fourth knock','Guide Kestrel’s launch through the reef and bring all three of us home.','Kit’s father heard us. He needs a line of light through the reef. Mara will guide Kit along the river while I bring the beacon back to life.']
+ ['Smoke above the trees','Find Mara after the crash.','You’re Ren. You and Mara flew into the jungle to rescue Kit, a boy separated from his dad by a flood. Your plane crashed and now you’re alone.'],
+ ['The blue trail','Catch up with Mara and Kit.','Mara found Kit. The flooded trail cut you off from them. Their blue trail marks lead to a way around the flood.'],
+ ['The mirror road','Send Kit a signal.','Kit left blue chalk marks inside the cave. Follow them to a mirror and flash sunlight across the valley so he knows you’re still coming.'],
+ ['The red tide book','Find the radio channel for Kit’s dad.','Kit drew you a map. His dad wrote the boat’s radio channel in a red book. The first clue is at South Lookout.'],
+ ['Three towers','Help Kit talk to his dad.','Mara and Kit reached the helipad. You know which radio channel to use. Repair three towers to carry Kit’s voice over the hills.'],
+ ['The fourth knock','Guide the rescue boat home.','Kit’s dad heard him! The rocks are hidden by waves. Light the beacon so he can steer safely to shore and pick you all up.']
 ];
+// Short, spoiler-free reminders indexed by the next unfinished story step.
+const rescue=[
+  [0,'Find Mara','You’re Ren. Your plane crashed on the way to rescue Kit. Your pilot Mara is missing. Her last message is in the orange box.'],
+  [1,'Signal Mara','Send up smoke to let Mara know you survived. You already have three stones.'],
+  [2,'Save the map','Mara saw your smoke. Keep her map dry so you can find the radio. Twist three leaves into cord.'],
+  [3,'Find the red net','Our radio came down south of the wreck. Something is struggling in the net.'],
+  [4,'Save the radio','The case washed into the reeds. Scan for its beacon and pull it free when the current eases.'],
+  [5,'Talk to Kit','Kit is calling for his dad. Tell him who you are. Listen for a clue about where he is.'],
+  [6,'Follow the bells','Kit hears two low bells and one high bell. Follow the river south to Boat Landing.'],
+  [7,'Light the bank','Kit sees the lamp on the landing. Turn it on so he knows where to wait.'],
+  [8,'Call Mara','Ring two low notes and a high one to bring Mara to the landing.'],
+  [9,'Look for Kit','Mara heard the bells. Watch the far side of the landing.'],
+  [10,'Stay in touch','Find the emergency aerial on the fallen tree before Mara and Kit disappear over the ridge.'],
+  [11,'Reach Mara','Plug in the aerial and battery at Weather Hut. Ask Mara where to meet.'],
+  [12,'Seal the radio','Kit is with Mara. Keep the radio working in the rain with resin from the grove.'],
+  [13,'Follow the blue trail','Kit left a blue handprint on a fig tree. Follow his marks to Echo Cave.'],
+  [14,'Get a light','Pick up a lantern from the ranger station. You’ll need it in the cave.'],
+  [15,'A cry by the river','A baby otter is stranded near the crossing. Find it before the river rises.'],
+  [16,'Free the pup','Wait for the line to go slack, then gently pull it away.'],
+  [17,'Read the river','Check the water level at High Ford before heading for Whitewater Falls.'],
+  [18,'Behind the falls','Follow the scarf to the falls. Look for a way to send a signal across the water.'],
+  [19,'Signal Kit','Catch the light in Mara’s mirror at Springhead.'],
+  [20,'Find the tunnel','Open the pump shed to find the underground route to Echo Cave.'],
+  [21,'Drain the tunnel','Close the gate at Wind Shrine so the path is safe.'],
+  [22,'Follow the echo','Play the same two low notes and one high note you heard at the landing.'],
+  [23,'Light the entrance','Take your lantern to Echo Cave and look for Kit’s mark.'],
+  [24,'Read Kit’s letter','Kit left something folded in a crack in the cave wall.'],
+  [25,'Choose the upper path','Kit’s blue handprint is your clue to the right tunnel. Find the arrow and follow it to Blue Grotto.'],
+  [21,'Open the tunnel','Mara’s key unlocks a way through the hills. Find the entrance and bring light into the cave.'],
+  [26,'Follow Kit’s chalk',chapters[2][2]],
+  [31,'Send a flash','The old mirrors can carry a message across the valley. Three flashes will tell Kit it’s you.'],
+  [37,'Find who answered','Someone flashed back. Find out where the light came from.'],
+  [38,'A clue from Kit','You spotted two beds at Weather Hut. Kit left a drawing there to show you where to go next.'],
+  [39,'Ride for Kit','Kit left you a red bike. His dad’s radio channel is in a book last seen at South Lookout. Ride there and you can keep the bike.'],
+  [40,'Find the red book','The survey team moved the book. Follow their records to find the channel for Kit’s dad.'],
+  [46,'Reach the helipad','You have the channel. Fix the line so Mara can tell you where to meet her and Kit.'],
+  [52,'Rejoin your crew',chapters[4][2]],
+  [55,'Connect three towers','You’re together again. You promised Kit the first call to his dad. Connect the towers to keep that promise.'],
+  [64,'Send your location','Kit’s dad heard him for a moment. Bring all three signals together and tell him where to find you.'],
+  [66,'Light the coast',chapters[5][2]],
+  [74,'Bring everyone home','A rescue boat is coming. Bring food for three and mark the safe route for Mara and Kit.'],
+  [77,'Guide the boat','Kit’s dad can’t see the way through the rocks. Shine the beacon between them.'],
+  [80,'Keep your promise','You promised Kit he could make the call. His dad is listening.'],
+  [81,'Back together','Kit is safe with his dad. You and Mara made it home too. You can keep exploring and help the animals.']
+];
+function rescueNow(){for(let i=rescue.length-1;i>=0;i--)if(state.step>=rescue[i][0])return rescue[i];}
 const opening=[
- ['Flight 612   /   06:12','The last pickup','I’m Ren, a field recordist. My pilot Mara and I are flying back for Kit, the last boy in the valley. The flood cut him off from his dad’s evacuation boat. I promised we’d bring him home.','Tune the radio'],
- ['Cockpit radio   /   06:19','Three knocks','Three taps on the radio. Then a boy’s voice. “Dad? Are you there?” I know this game. Kit knocks three times. His dad always answers with one. A gust throws us sideways.','Knock back once'],
- ['Jade Valley   /   08:00','Where’s Mara?','The wing hit the trees. I woke beside the tail, still holding my microphone. The cockpit is gone. Six metres ahead, the orange recorder is blinking. It might tell me where Mara landed.','Walk to the recorder']
+ ['You are Ren   /   Before the crash','Bring Kit home','A flood left a boy named Kit stranded in the jungle. His dad is waiting on a boat. You and your pilot, Mara, fly in to pick him up.','Listen to the radio'],
+ ['Kit   /   Calling for Dad','Knock, knock, knock','“Dad? Are you there?” Kit taps three times. His dad always taps once to say “I’m here.” You reach for the radio as the plane starts to shake.','Knock back once'],
+ ['After the crash   /   Your first step','Find Mara','You wake up alone. You need Mara’s help to reach Kit. Follow the gold diamond to the orange box and play her message.','Find the orange box']
 ];
 const ending=[
  ['Beacon Hill   /   Channel open','The fourth knock','Kit taps the microphone three times. A single knock comes back from below the rocks. He drops the radio and runs.','Follow Kit'],
  ['Kestrel   /   Homeward','Keep this one','His father meets him knee-deep in the surf. On the boat, Mara asks if I’m still recording. I go to switch it off. Kit catches my sleeve. “Can we keep this one?”','Return to the valley']
 ];
 const smokeReply=[
- ['Jade River   /   Across the canopy','Someone saw the smoke','A pinprick of light appears above the river. Three flashes, a pause, then three again. Mara keeps a little mirror stitched inside her vest. She made it.','Flash the lid once'],
- ['Flight 612   /   The wreck','Message received','The light stops. Mara knows I’m alive. Now I need to find the route she took. Rain is soaking our map, and the ink has started to run.','Plan a shelter']
+ ['Jade River   /   Across the canopy','Someone saw the smoke','Three flashes by the river. It’s Mara’s little mirror! She can see the fire. I lift the shiny lid of the orange box to answer.','Flash the lid once'],
+ ['Flight 612   /   The wreck','Message received','Mara knows I’m safe. But rain is washing the trail off our paper map. I need a roof to read it under.','Plan a shelter']
+];
+const riverRescue=[
+  ['Boat Landing   /   Across the river','Two yellow sleeves','For a moment all you see is rain. Then a little boy lets go of the rope. Mara runs to him. “He kept saying a stranger stayed with him on the radio.”','Tell him it was me'],
+  ['Kit   /   On the far bank','I knew your voice','“Ren! I thought you might hang up.” A burst of static. “We have to take the high trail. Can you still hear me?” The ridge swallows his voice.','Find a stronger aerial']
 ];
 const reunion=[
  ['Helipad   /   Mara','There you are','“I kept turning back for you, Ren. Then I’d hear him knocking on that wire.” Mara pulls me close. There’s a small hand tugging my sleeve.','Hand Kit the recorder'],
@@ -1055,7 +1242,7 @@ const sideQuests=[
   [29,'Trace the carving'],[0,'Tune the stone chimes',{},'dial'],[9,'Read the names',{},'code'],[12,'Pair the inscriptions',{},'pairs'],[19,'Restore the bell',{wire:2}]]],
  ['Rainkeepers','Return drinking water to the forest camps.','Drinking restores extra thirst.',[
   [2,'Build a rain catcher at Tin Roof'],[37,'Build a rain catcher at Weather Hut'],[26,'Build a rain catcher at Weaver Camp']]],
- ['A boy’s compass','Find Kit’s lost keepsake and bring it to him.','Sprint uses less stamina.',[
+ ['A boy’s compass','Find Kit’s lost keepsake and bring it to him.','Run 12% faster on foot.',[
   [10,'Read Kit’s wish list'],[4,'Search behind the falls'],[15,'Check the lantern hook',{lantern:1}],[8,'Dig up the compass',{spade:1}],[10,'Return the compass']]],
  ['The beacon trail','Light three distant campfires and chart the coast.','Campfires cook two meals at once.',[
   [42,'Build a campfire at Storm Point'],[46,'Build a campfire at River Mouth'],[48,'Build a campfire on Beacon Hill'],[41,'Align the three fires',{},'dial']]],
@@ -1094,12 +1281,9 @@ const recipes={
 // Signals are tied to particular chapters and tasks, separate from optional caches.
 // Names and offsets describe the lost object relative to the hand-in site.
 const searches=[
-  [0,4,'luggage tags',-59,-37],[0,8,'floating case',-5,67],[0,11,'receiver coil',-76,32],
-  [1,3,'patrol key',65,41],[1,7,'water gauge',-80,47],[1,12,'reflector mount',-41,76],
-  [2,1,'timber braces',54,-61],[2,6,'first mirror',-85,48],[2,9,'ledger cover',65,-52],
-  [3,2,'archive cylinder',44,-89],[3,6,'survey pouch',-64,58],[3,11,'spare microphone',-51,-84],
-  [4,1,'kite cable',-69,53],[4,8,'junction seal',-89,-41],[4,12,'tuning fork',-79,-49],
-  [5,2,'polished panel',-82,75],[5,6,'navigation glass',92,-59],[5,12,'transmitter housing',-61,-73]
+  [0,4,'radio case',-6,0],
+  [2,6,'first mirror',-40,34], [3,2,'archive cylinder',28,-42],
+  [4,1,'kite cable',-43,35], [5,12,'transmitter housing',-36,-41]
 ];
 for(const [ch,i,name,dx,dz] of searches){
   const t=story.find(o=>o.ch===ch&&o.i===i), site=atlas[t.site];
@@ -1107,15 +1291,33 @@ for(const [ch,i,name,dx,dz] of searches){
 }
 const slot='canopy.lostSignal.release1';
 const initial=()=>({
-  pos:[0,6],yaw:-.075,pitch:-.065,health:100,hunger:88,thirst:85,stamina:100,
+  pos:[0,6],yaw:-.075,pitch:-.065,health:100,hunger:88,thirst:85,
   time:8,seconds:0,step:0,side:sideQuests.map(()=>0),tracked:-1,inv:{fruit:2,water:2},
   camp:[],harvest:{},visited:[24],stamps:[],puzzles:{},respawns:0,finished:false,checkpoint:[0,6],
-  readings:[],foundSignal:false,prologue:false,ride:null,bestStars:0
+  readings:[],foundSignal:false,prologue:false,ride:null,bestStars:0,cycling:false,
+  trailVersion:2,replyToKit:-1,replies:Array(6).fill(-1)
 });
-let state=initial(), storageOK=true;
+let state=initial(), storageOK=true, previewOriginal=null;
+const bikeTask=story.find(t=>t.ch===3&&t.i===0);
+const bikeStep=story.indexOf(bikeTask);
+const hasBike=()=>state.step>bikeStep;
+function migrateRun(run){
+  delete run.stamina;
+  if(run.trailVersion!==2&&run.step<26){
+    run.pin=null;run.readings=[];run.foundSignal=false;
+    for(const id in run.puzzles)if(id.startsWith('-1-'))delete run.puzzles[id];
+  }
+  run.trailVersion=2;
+  if(![0,1].includes(run.replyToKit))run.replyToKit=-1;
+  // Earlier versions sent players down a different trail in chapter one.
+  if(run.ride && (run.ride.practice?run.step<=bikeStep:run.step!==bikeStep))run.ride=null;
+  run.cycling=run.step>bikeStep&&run.cycling===true;
+  run.replies=chapters.map((_,i)=>[0,1].includes(run.replies?.[i])?run.replies[i]:-1);
+  return run;
+}
 try {
   const saved=JSON.parse(localStorage.getItem(slot));
-  if(saved?.side?.length===sideQuests.length && saved.inv && saved.pos) state={...state,...saved};
+  if(saved?.side?.length===sideQuests.length && saved.inv && saved.pos) state=migrateRun({...state,...saved,trailVersion:saved.trailVersion});
 } catch { storageOK=false; }
 const player=camera.position;
 function restorePose() {
@@ -1126,6 +1328,7 @@ function restorePose() {
 restorePose();
 function save(){
   state.pos=[player.x,player.z]; state.yaw=camera.rotation.y; state.pitch=camera.rotation.x;
+  if(previewOriginal)return;
   try { localStorage.setItem(slot,JSON.stringify(state)); storageOK=true; }
   catch { storageOK=false; }
 }
@@ -1144,17 +1347,15 @@ const signal=()=>!state.foundSignal && state.tracked===-1 ? task()?.signal : nul
 function scan(){
   const s=signal();
   if(!s) {tell('No missing equipment on the tracked objective.');return;}
-  if(state.readings.length>=3){ tell('Signal located. Follow the gold marker.');return; }
-  if(state.readings.some(o=>dist(o)<24)){ tell('Move at least 24 m from each reading.');return; }
-  const reading={x:player.x,z:player.z,r:dist(s)};
-  state.readings.push(reading);
-  if(state.readings.length===3) state.pin=null;
-  tell(state.readings.length===3?'Location fixed · Follow the gold marker':Math.round(reading.r)+' m · Check the map and move 24 m to scan again');
+  if(!state.readings.length)state.readings.push({x:player.x,z:player.z,r:dist(s)});
+  state.pin=null;
+  tell('Signal locked · Follow the gold marker');
   save();updateHud();
 }
 function recoverSignal(){
   if(!signal()||dist(signal())>5) return;
   tell('Recovered · '+signal().name);
+  if(task()===story[4]){startPull();return;}
   state.foundSignal=true; state.pin=null; state.readings=[];
   save();redraw();
 }
@@ -1178,7 +1379,6 @@ const icons={
  health:'M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z',
  hunger:'M4 3v6q0 4 4 4t4-4V3M8 3v18M20 21V3q-5 3-4 11h4',
  thirst:'M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0C19 11 15 7 12 2Z',
- stamina:'M14 2 4 14h7l-1 8 10-12h-7Z',
  Pack:'M9 6V4q0-3 6-1v3M5 21h14a2 2 0 0 0 2-2v-7q0-6-6-6H9q-6 0-6 6v7a2 2 0 0 0 2 2ZM7 21v-7h10v7M10 10h4',
  Map:'m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15M15 6v15',
  Journal:'M5 19V4q0-1 2-1h12v18H7a2 2 0 0 1 0-4h12M9 8h6M9 11h4',
@@ -1193,10 +1393,9 @@ function labelButton(id,label,symbol=label){
   b.innerHTML=icon(symbol)+'<span>'+label+'</span>';
 }
 labelButton('pedal','Pedal','Ride');
-const stats=['health','hunger','thirst','stamina'];
+const stats=['health','hunger','thirst'];
 $('vitals').innerHTML=stats.map((id,i)=>'<div class="gauge" id="'+id+'" style="--tone:'+['#ff8375','#ffd179','#70d8fa','#d4fa8b'][i]+'"><div>'+icon(id)+'</div></div>').join('');
 $('actions').innerHTML=['Pack','Journal','Map'].map((name,i)=>'<button data-open="'+name+'" title="'+name+'">'+icon(name)+'<span>'+name+'</span><kbd>'+['I','J','M'][i]+'</kbd></button>').join('');
-$('course').innerHTML='<span></span>'.repeat(25);
 let toastTime;
 function tell(text){
   $('toast').textContent=text;
@@ -1245,6 +1444,38 @@ for(let type=0;type<7;type++) {
     if(i%12===0) bush(p,random(.3,.84),i%24===0,6);
     else for(let j=0;j<5;j++) tri(p,radial(p,j,.069),radial(p,j+1,.19,random(.1,.42)),paint(pick(greens)),1,true);
   }
+  // Anchor moss, climbing leaves and hanging vines to the actual tree positions.
+  // Use a separate random stream so old saves keep their paths and obstacles.
+  const oldSeed=seed;
+  seed=4907+type;
+  for(const o of obstacles.slice(0,32)){
+    const {x,z}=o;tile(x,z);
+    const a=random(0,TAU),r=max(.28,o.r*.81),p=V(x,0,z);
+    for(let j=0;j<3;j++){
+      const angle=a+j*2.09,root=radial(p,angle,r+1.23);
+      stem(radial(p,angle,r*.58,.91),root,.24,.055,paint(0x514632),5);
+      for(let k=0;k<3;k++)leaf(radial(p,angle,r,.08),angle+k,.64,.13,.72,.53,paint(0x589438));
+    }
+    if(hash(x,z)>.64)continue;
+    let prev=radial(p,a,r,6);
+    for(let j=1;j<=12;j++){
+      const tip=radial(p,a,r+.86*sin(j*.22),6-j*.39);
+      tip.z+=.26*sin(j*.47);
+      stem(prev,tip,.034,.026,paint(0x45582b),4);
+      leaf(tip,a+(j%2?1.47:-1.47),.33,.14,.04,.29,paint(j%2?0x659032:0x41742b));
+      prev=tip;
+    }
+  }
+  // Scatter dry leaves across the shaded edges of the footpaths.
+  for(let j=0;j<170;j++){
+    let z=random(-16,16),x=pathX(z)+pick([-1,1])*random(.58,2.54);
+    if(j%2)[x,z]=[z,x];
+    if(river&&x<1&&x>-11)continue;
+    tile(x,z);
+    const p=V(x,.012,z),a=random(0,TAU),c=paint(pick([0xae7136,0xd79e3d,0x7b6926,0x635827]));
+    quad(p,radial(p,a-.45,.132),radial(p,a,.247,.024),radial(p,a+.43,.138),c,1,true);
+  }
+  seed=oldSeed;
   finishTiles(group);
   group.add(buildGround(true));
   terrain.push({group,solids:obstacles.splice(0)});
@@ -1431,6 +1662,7 @@ function prop(kind) {
       const c=paint(kind==='tent'?pick(greens):j%2?0xad6032:0x974629);
       quad(V(0,h+1,z),V(x,h,z),V(x,h,z+.54),V(0,h+1,z+.54),c,1,true);
     }
+    if(kind!=='tower')cot();
   }
   if(kind==='mast'||kind==='pad') {
     if(kind==='pad') {
@@ -1466,13 +1698,50 @@ function prop(kind) {
     stem(V(0,.08,0),V(0,1,0),.35,.82,paint(wood),9);
     mound(V(0,.96,0),.79,.055,.79,paint(0x37caca));
   }
-  if(kind==='macaw'||kind==='otter') {
-    const bird=kind==='macaw', fur=paint(bird?0xf04a20:0x885632);
+  if(kind==='bells'||kind==='litBells'){
+    for(const x of [-.95,.95])post(x,0,2.37);
+    block(0,2.28,0,2.24,.14,.16,bark);
+    for(let i=-1;i<=1;i++){
+      const x=i*.54,h=i===1?1.68:1.43;
+      log(V(x,2.25,0),V(x,h,0),.025);
+      stem(V(x,h,0),V(x,h+.4,0),i===1?.153:.214,.09,paint(0xe6a636),9);
+      mound(V(x,h-.023,0),.065,.09,.065,paint(0x503726));
+    }
+    block(0,2.6,0,.36,.52,.36,kind==='litBells'?0xffee81:0x405352);
+    block(0,2.9,0,.51,.09,.51,bark);
+  }
+  if(kind==='chalk'){
+    block(0,.77,0,.81,1.52,.2,wood);
+    for(const side of [-1,1]){
+      mound(V(0,1,side*.115),.15,.15,.04,paint(0x62cef6));
+      for(let i=-2;i<=2;i++)block(i*.075,1.164-abs(i)*.032,side*.12,.049,.24-abs(i)*.026,.04,0x62cef6);
+    }
+    block(0,.37,0,.85,.085,.23,0xffa42a);
+  }
+  if(kind==='net'){
+    for(let j=-3;j<=3;j++){
+      const d=j*.18;
+      for(const sign of [-1,1]){
+        const p=V(d,.23,sign*.39),q=V(d,.73,sign*.39);
+        stem(p,q,.022,.022,paint(0xdb4724));
+      }
+      stem(V(d,.74,-.41),V(d,.74,.41),.022,.022,paint(0xdb4724));
+      stem(V(-.58,.74,d*.7),V(.58,.74,d*.7),.02,.02,paint(0xdb4724));
+    }
+  }
+  if(kind==='macaw'||kind==='otter'||kind==='parrot') {
+    const bird=kind!=='otter', fur=paint(kind==='parrot'?0x65bf36:bird?0xf04a20:0x885632);
     mound(V(0,.38,0),.32,.38,bird?.29:.61,fur);
     mound(V(0,.68,.21),.26,.26,.25,fur);
     for(const x of [-.105,.105]) block(x,.74,.439,.058,.065,.05,0x181c1c);
     block(0,.63,.495,.13,.1,.165,bird?0xffc131:0x302019);
     if(bird) for(const x of [-.27,.27]) mound(V(x,.42,-.05),.15,.18,.38,paint(0x236acf));
+    if(kind==='parrot'){
+      for(const x of [-.112,.112]){
+        block(x,.04,.13,.095,.072,.24,0xf5af36);
+        stem(V(x,.47,-.17),V(x,.18,-.68),.113,.013,paint(0x127859));
+      }
+    }
   }
   if(kind==='box'||kind==='plane') {
     block(0,.32,0,1,.62,.66,orange);
@@ -1637,6 +1906,89 @@ const riverMesh=model(()=>{
   }
 });
 scene.add(riverMesh);
+// A feathered guide, small insects and passing weather, all made from shared geometry.
+function makeGuideBird(){
+  const body=model(()=>{
+    mound(V(0,0,0),.18,.174,.36,paint(0x57a531),paint(0x8bc73f));
+    mound(V(0,.117,.24),.147,.155,.15,paint(0x8ccb37));
+    block(0,.102,.395,.099,.08,.1,0xffaa32);
+    for(const s of [-1,1]){
+      block(.118*s,.16,.304,.04,.043,.038,0x171c18);
+      stem(V(.066*s,.01,-.215),V(.13*s,.02,-.65),.074,.008,paint(0x057976));
+    }
+  });
+  const wings=[-1,1].map(side=>model(()=>{
+    const a=V(.09*side,0,.18),b=V(.43*side,.03,.12),c=V(.65*side,0,-.25),d=V(.1*side,0,-.22);
+    quad(a,b,c,d,paint(0x398b39),1,true);
+    for(let i=0;i<6;i++){
+      const f=i/6;
+      tri(mix(b,c,f),mix(b,c,f+.2),V((.7+f*.19)*side,-.02,-.12-.38*f),paint(i%2?0x14527b:0x1b9197),1,true);
+    }
+  }));
+  body.add(...wings);body.visible=false;scene.add(body);return {body,wings};
+}
+const guideBird=makeGuideBird();
+const flecks=new THREE.BufferGeometry(),dots=new Float32Array(34*3);
+flecks.setAttribute('position',new THREE.BufferAttribute(dots,3));
+const motes=new THREE.Points(flecks,new THREE.PointsMaterial({color:0xffdf80,size:.057,transparent:true,opacity:.86,depthWrite:false}));
+motes.frustumCulled=false;scene.add(motes);
+const rain=model(()=>{
+  for(let i=0;i<184;i++){
+    const p=V(hash(i,24)*15-7.5,hash(i,17)*10-4,hash(i,67)*15-7.5);
+    tri(p,p.clone().add(V(.008,0,.012)),p.clone().add(V(.038,.39,.028)),paint(0xbdd8cf),1,true);
+  }
+});
+rain.visible=false;scene.add(rain);
+const ripples=model(()=>{
+  for(let i=0;i<96;i++){
+    const z=hash(i,53)*36-18,p=V((hash(i,88)-.5)*3.6,.116,z);
+    tri(p,p.clone().add(V(.053,0,.08)),p.clone().add(V(.08,0,.32+hash(i,54)*.9)),paint(0xc4f3df),1,true);
+  }
+});
+scene.add(ripples);ripples.visible=false;
+let lastNature=-1;
+function rainy(){return state.step===2||state.step===11||state.step===12||(state.step>18&&state.time%7.5<.64);}
+function nature(now){
+  const t=now*.001;
+  if(t-lastNature<.067)return;
+  lastNature=t;
+  const river=abs(player.x-waterAt(player.z))<21&&player.z>-292;
+  const night=nightTime();
+  if(rush&&audio?.state==='running'){
+    const amount=(rainy()?.34:.015)+(river?.28:0)+(dist(atlas[4])<19?.28:0);
+    rush.gain.setTargetAtTime(amount,audio.currentTime,.4);
+  }
+  rain.visible=!reduceMotion&&rainy()&&!atDoor();
+  if(rain.visible)rain.position.set(player.x,2-t*7%2,player.z);
+  ripples.visible=river;
+  if(river){
+    const z=Math.round(player.z/5)*5+(reduceMotion?0:t*.85%2);
+    ripples.position.set(waterAt(z),0,z);
+  }
+  const time=reduceMotion?0:t;
+  motes.material.color.setHex(night?0xe3ff62:0xffefa6);
+  motes.material.size=night?.075:.039;
+  for(let i=0;i<dots.length/3;i++){
+    const a=hash(i,45)*24+sin(time*.39+i)*.75,b=hash(i,17)*24+cos(time*.46+i)*.64;
+    dots[i*3]=a+24*Math.round((player.x-a)/24);
+    dots[i*3+1]=1.6+hash(i,7)*1.8+sin(time*.89+i)*1.15;
+    dots[i*3+2]=b+24*Math.round((player.z-b)/24);
+  }
+  flecks.attributes.position.needsUpdate=true;
+  const {body,wings}=guideBird;
+  const guide=state.tracked<0&&!headingHome&&state.pin==null&&[4,6,13,17,38].includes(state.step)&&!signal();
+  const target=guide?destination():null;
+  body.visible=!!target&&dist(target)>6;
+  if(body.visible){
+    const a=angleTo(target),d=4.8+sin(time*1.45),s=sin(time*1.03)*1.2;
+    const x=player.x+d*sin(a)+s*cos(a),z=player.z-d*cos(a)+s*sin(a);
+    if(body.position.distanceTo(player)>12)body.position.set(x,2,z);
+    body.position.lerp(V(x,1.86+.32*sin(time*2.7),z),.22);
+    body.rotation.set(.08*sin(time*3),PI-a,.16*sin(time));
+    for(let j=0;j<2;j++)wings[j].rotation.z=(j?1:-1)*sin(time*16)*.78;
+  }
+  dirty=true;
+}
 const harvestKinds=['sticks','stone','leaves','fruit','scrap','resin','herb','sticks','leaves','stone','fruit','scrap'];
 const lootColors={sticks:0xbd8542,stone:0xbdbcb0,leaves:0x85da48,fruit:0xff8322,herb:0xce87f7,resin:0xffb123,scrap:0x9db4bc};
 function lootModel(id) {
@@ -1659,6 +2011,12 @@ scene.add(streaming,gatherables);
 const solids=[], nearby=[];
 let region='', seenCell='';
 const around=(n)=>Math.round(n/32);
+// The compass and the visible pickups must use identical coordinates.
+function supplySite(a,b){
+  const x=15*a+hash(a,b,7)*7-3.5,z=15*b+hash(a,b,95)*7-3.5;
+  const id=harvestKinds[((a*5+b*7)%harvestKinds.length+harvestKinds.length)%harvestKinds.length];
+  return {id,x,z,key:'grove'+a+':'+b};
+}
 function refreshWorld(force=false){
   const cx=around(player.x), cz=around(player.z), key=cx+','+cz;
   if(key!==region || force) {
@@ -1684,8 +2042,28 @@ function refreshWorld(force=false){
         for(let i=-4;i<=4;i++) solids.push({x:x+i*2,z:z-8,r:2.45});
         if(kind==='cave') for(const dx of [-3.8,3.8]) for(let dz=-5;dz<=1;dz+=2) solids.push({x:x+dx,z:z+dz,r:2});
       }
+      if(place.id===31)streaming.add(instance('net',x,z));
+      if(place.id===39||place.id===9)streaming.add(instance(place.id===39&&state.step>=8?'litBells':'bells',x-.45,z-1.24));
+      if(place.id===39&&state.step>=8&&state.step<=10){
+        const child=instance('Kit',x+1.3,z-.12);
+        child.scale.setScalar(.76);child.rotation.y=-1.45;child.position.y=.215;streaming.add(child);
+        if(state.step===10){
+          const pilot=instance('Mara',x+1.38,z+.73);pilot.rotation.y=-2.6;pilot.position.y=.12;streaming.add(pilot);
+        }
+      }
+      if(state.step>=12&&state.step<=26&&[23,17,11,4,3,2,9,15].includes(place.id))
+        streaming.add(instance('chalk',x+.89,z+.41));
+      if(place.id===18&&(state.step===15||state.step===16)){
+        const pup=instance('otter',x+.73,z+.7);pup.scale.setScalar(.57);streaming.add(pup);
+      }
       if(place.id===23&&!done(0)) streaming.add(instance('macaw',x,z+.53));
-      if(place.id===18&&!done(3)) streaming.add(instance('otter',x,z+.55));
+      if((place.id===31&&state.step===3)||(place.id===37&&state.step===bikeStep)||(place.id===48&&state.step>=story.length-2)){
+        const friend=instance('parrot',x+(place.id===37?-.9:.25),z+.14);
+        friend.scale.setScalar(.72);
+        friend.position.y=place.id===31?.68:.025;
+        streaming.add(friend);
+      }
+      if(place.id===18&&(!done(3)||state.step===15||state.step===16)) streaming.add(instance('otter',x,z+.55));
       const current=story[state.step];
       if((place.id===10&&current&&current.ch>=4&&(current.ch<5||current.i<=1))||
          (place.id===48&&current?.ch===5&&current.i>=13)){
@@ -1716,9 +2094,8 @@ function refreshWorld(force=false){
   for(let a=i-2;a<=i+2;a++) for(let b=j-2;b<=j+2;b++){
     if(a===0 && b===0) continue;
     // The same seven natural materials occur in each local range.
-    const x=15*a+hash(a,b,7)*7-3.5, z=15*b+hash(a,b,95)*7-3.5;
-    const id=harvestKinds[((a*5+b*7)%harvestKinds.length+harvestKinds.length)%harvestKinds.length];
-    drop(id,x,z,'grove'+a+':'+b);
+    const {id,x,z,key}=supplySite(a,b);
+    drop(id,x,z,key);
   }
   if(abs(i)<=2&&abs(j)<=2 && state.step>0){
     drop('sticks',1.86,2.54,'start0');
@@ -1758,31 +2135,88 @@ function use(id){
 }
 const needsFire=id=>['meal','glass','cell'].includes(id);
 function craft(id){
-  const [cost]=recipes[id];
+  const [cost]=recipes[id],guided=nextStep().recipe===id;
   if(!afford(cost)|| (needsFire(id)&&!nearCamp('fire')) || (tools.includes(id)&&qty(id))) return;
   if(structures.includes(id)){
-    const yaw=camera.rotation.y;
+    // While following a recipe, allow a clear spot beside the recorder.
+    const angles=guided?[0,.5,-.5,1,-1]:[0];
+    const yaw=angles.map(offset=>wrap(camera.rotation.y+offset)).find(angle=>{
+      const at=loc(player.x-2.4*sin(angle),player.z-2.4*cos(angle));
+      return !inRiver(at.x,at.z)&&max(abs(at.x),abs(at.z))<=316&&dist(at,atlas[24])>1.1&&
+        !state.camp.some(o=>dist(o,at)<1.6)&&!solids.some(o=>dist(o,at)<o.r+.5);
+    });
+    if(yaw==null){$('feedback').textContent='No room here. Close Craft, take a few steps into the open and try again.';return;}
     const site=loc(player.x-2.4*sin(yaw),player.z-2.4*cos(yaw));
-    if(inRiver(site.x,site.z)||max(abs(site.x),abs(site.z))>316||state.camp.some(o=>dist(o,site)<1.6)||solids.some(o=>dist(o,site)<o.r+.5)){
-      $('feedback').textContent='Placement blocked. Face open ground about two metres ahead.'; return;
-    }
     state.camp.push({id,...site,yaw});
     if(id==='tent') state.checkpoint=[player.x,player.z];
     refreshWorld(true); redraw();
   } else give(id,id==='meal'&&done(8)?2:1);
-  spend(cost); save(); renderPage(true);
+  spend(cost);save();renderPage(!guided);
   $('feedback').textContent=names[id]+(structures.includes(id)?' built nearby.':' added to pack.');
-  if(needsBuild(task())===id && built(task()) && dist(destination())<=12)finishTask();
+  if(needsBuild(task())===id&&built(task())&&dist(destination())<=12)finishTask();
+  else if(guided&&!nextStep().recipe){closePage();tell(names[id]+' ready');}
+}
+// One quilted cot mesh is shared by the world and the warm shelter close-up.
+function cot(){
+  const wood=0x824729;
+  for(const x of [-.43,.43])for(const z of [-2.11,-.42])block(x,.21,z,.11,.42,.11,wood);
+  block(0,.41,-1.26,1.09,.14,2.12,wood);
+  block(0,.54,-1.26,1,.15,2,0xffddae);
+  block(0,.645,-1,1.04,.08,1.53,0x237573);
+  for(const z of [-.47,-.56,-1.55])block(0,.69,z,1.045,.018,.046,0xffb849);
+  for(const x of [-.31,0,.31])block(x,.697,-1,.17,.015,.17,0xffd895,.78);
+  mound(V(0,.68,-2),.46,.14,.23,paint(0xffecd5));
+  block(.85,.46,-1.95,.41,.92,.48,wood);
+  block(.85,1.11,-1.95,.207,.34,.207,0xffbd42);
+  for(const h of [.97,1.3])block(.85,h,-1.95,.27,.07,.27,0x482922);
+}
+let cabin=null,bed=null,headingHome=false;
+const huts=atlas.filter(o=>o.kind==='hut');
+const shelter=()=>closest(huts.concat(state.camp.filter(o=>o.id==='tent')),1000);
+const atDoor=()=>closest(huts,4.4)||state.camp.find(o=>o.id==='tent'&&dist(o)<4.4);
+function drawCabin(){
+  if(!cabin){
+    const room=new THREE.Scene(),lens=new THREE.PerspectiveCamera(58,1,.04,14);
+    room.background=paint(0x301d19);
+    room.add(model(()=>{
+      for(let i=0;i<15;i++){
+        block(-2.45+.35*i,0,-1, .34,.12,5,i%2?0x9c5d36:0xaa6435);
+        block(0,.12+i*.215,-2.69,5,.207,.14,i%2?0x854627:0x824324);
+        for(const x of [-1.55,1.55])block(x,.12+i*.215,-1,.1,.207,4,0x593328);
+      }
+      for(const x of [-1.43,1.43])block(x,1.4,-2.53,.17,2.8,.2,0x522918);
+      block(-.42,1.47,-2.55,.7,.74,.04,0xffd391);
+      block(-.42,1.45,-2.5,.55,.46,.04,0x387976);
+      mound(V(-.49,1.51,-2.45),.11,.11,.02,paint(0xffb946));
+      cot();
+    }));
+    cabin={room,lens};
+  }
+  const {room,lens}=cabin;
+  lens.aspect=camera.aspect;lens.updateProjectionMatrix();
+  lens.position.set(.89,1.44,.8);lens.lookAt(0,.46,-1.25);
+  renderer.render(room,lens);
+}
+function enterShelter(o){
+  bed=o;state.cycling=false;headingHome=false;
+  clearWildlife();openPage('Bed');redraw();
+}
+function bedPage(){
+  return '<small>Safe inside · '+(bed.name||'Your shelter')+'</small><div class="row">'+
+    button('Sleep until dawn','data-sleep',true)+(daylight()>.3?button('Wait for night','data-evening'):'')+
+    button('Step outside','data-close')+'</div>';
 }
 function sleepAt(o) {
   state.checkpoint=[o.x,o.z+1];
   state.time=floor((state.time-6)/24+1)*24+6;
-  restore('health',55); state.stamina=100; restore('hunger',done(2)?45:-12); restore('thirst',-15);
-  refreshWorld(true); save(); tell('Rested until dawn'); redraw();
+  restore('health',55);  restore('hunger',done(2)?45:-12); restore('thirst',-15);
+  clearWildlife();closePage();refreshWorld(true);save();lighting();updateHud();redraw();
+  tell(['First light · A parrot sings above your bed','Dawn · Rain has washed the trail clean','Daybreak · A blue feather lies on your pillow'][floor(state.time/24)%3]);
 }
 function recover() {
+  clearWildlife();state.cycling=false;headingHome=false;
   state.respawns++;
-  state.pos=state.checkpoint.slice(); state.health=80; state.hunger=68; state.thirst=70; state.stamina=100;
+  state.pos=state.checkpoint.slice(); state.health=80; state.hunger=68; state.thirst=70;
   state.time+=5;
   restorePose(); refreshWorld(true);
   message('Back on your feet','You lost five hours and woke at your last shelter or the crash site. Your supplies and journal are intact.');
@@ -1792,12 +2226,132 @@ function survive(dt){
   state.time+=dt/60;
   const night=daylight()<.3;
   restore('hunger',-dt*(done(9)?.053:.067));
-  restore('thirst',-dt*(done(11)?.07:.09)*(sprinting?1.52:1));
+  restore('thirst',-dt*(done(11)?.07:.09));
   if(min(state.hunger,state.thirst)<=0) restore('health',-dt*.85);
   else if(nearCamp('fire')&&state.hunger>20) restore('health',dt*.8);
-  else if(night&&!qty('lantern')&&!nearCamp('tent')) restore('health',-dt*.048);
+  else if(night&&!qty('lantern')&&!atDoor()) restore('health',-dt*.048);
   else if(min(state.hunger,state.thirst)>70) restore('health',dt*.034);
   if(state.health<=0) recover();
+  else if(!view)checkNight(dt);
+}
+
+// The animals share a silhouette rig. Only one can be active at a time.
+function forestAnimal(cat){
+  const fur=cat?0xe19b44:0x634334, dark=cat?0x412823:0x322329;
+  const body=model(()=>{
+    const oval=(x,y,z,w,h,d,c)=>mound(V(x,y,z),w,h,d,paint(c),paint(c,1.12),9);
+    oval(0,.69,0,.38,cat?.35:.49,.79,fur);
+    oval(0,.81,.52,.405,.45,.44,fur);
+    oval(0,.78,.88,.36,.35,.36,fur);
+    oval(0,.673,1.12,.247,.17,.21,cat?0xffdb9c:0x95605a);
+    oval(0,.72,1.298,.12,.08,.06,dark);
+    for(const s of [-1,1]){
+      oval(s*.234,1.075,.855,.112,.152,.094,dark);
+      oval(s*.171,.89,1.158,.088,.071,.055,dark);
+      oval(s*.171,.895,1.198,.054,.045,.031,0xffdf52);
+      if(!cat)stem(V(s*.179,.52,1.16),V(s*.291,.757,1.27),.06,.009,paint(0xffebbf));
+      else for(let j=0;j<6;j++)oval(s*.344,.74+(j%2)*.107,-.39+j*.164,.047,.067,.078,dark);
+    }
+    if(cat){
+      stem(V(0,.78,-.5),V(0,.4,-1.34),.076,.052,paint(fur));
+      stem(V(0,.4,-1.34),V(.1,.59,-1.63),.055,.047,paint(dark));
+    }else for(let j=0;j<7;j++)stem(V(0,1,.55-j*.127),V(0,1.32-j*.022,.44-j*.127),.154,.012,paint(dark));
+  });
+  const leg=model(()=>{
+    stem(V(),V(0,-.54,0),.126,.074,paint(fur));
+    block(0,-.526,.031,.174,.149,.217,dark);
+  });
+  for(const x of [-.212,.212])for(const z of [-.46,.46]){
+    const foot=leg.clone();foot.position.set(x,.6,z);
+    body.add(foot);
+  }
+  body.visible=false;scene.add(body);
+  return body;
+}
+const animals=[forestAnimal(false),forestAnimal(true)];
+let beast=null,wildDelay=7,encounter=0;
+function clearWildlife(delay=10){
+  if(beast){beast.body.visible=false;beast=null;redraw();}
+  wildDelay=delay;
+  $('warning').textContent='';
+}
+function growl(cat){
+  if($('sound').getAttribute('aria-pressed')!=='true'||!window.AudioContext)return;
+  try{
+    cueAudio??=new AudioContext();
+    const t=cueAudio.currentTime,o=cueAudio.createOscillator(),g=cueAudio.createGain();
+    o.type='triangle';o.frequency.setValueAtTime(cat?164:116,t);
+    o.frequency.exponentialRampToValueAtTime(43,t+.92);
+    g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.165,t+.18);
+    g.gain.exponentialRampToValueAtTime(.001,t+1);
+    o.connect(g).connect(cueAudio.destination);o.start(t);o.stop(t+1);
+  }catch{}
+}
+const nightTime=()=>daylight()<.3;
+function checkNight(dt){
+  if(!nightTime()){
+    if(beast)clearWildlife();
+    return;
+  }
+  if(atDoor()||nearCamp('fire')){
+    if(beast){tell('Safe · The footsteps fade');clearWildlife();}
+    wildDelay=max(5,wildDelay);return;
+  }
+  if(beast||(wildDelay-=dt)>0)return;
+  const cat=encounter%2,body=animals[cat];
+  // Try open lines of sight near the direction the player is looking.
+  for(const offset of [.22,-.27,0,.52,-.52,.95,-.95]){
+    const a=camera.rotation.y+offset,dx=-sin(a),dz=-cos(a);
+    let clear=true;
+    for(let i=1;i<=9;i++){
+      const p=loc(player.x+dx*i,player.z+dz*i);
+      if(solids.some(o=>dist(p,o)<o.r+.18)||inRiver(p.x,p.z)){clear=false;break;}
+    }
+    if(!clear)continue;
+    body.position.set(player.x+dx*9,0,player.z+dz*9);
+    $('toast').textContent='';
+    body.rotation.y=a;body.visible=true;
+    beast={body,cat,name:cat?'Jaguar':'Wild boar',phase:'stalk',age:0};
+    encounter++;growl(cat);redraw();return;
+  }
+  wildDelay=2;
+}
+function animateAnimal(dt){
+  const a=beast;
+  if(!a)return;
+  const mesh=a.body,p=mesh.position;
+  if(atDoor()||nearCamp('fire')||!nightTime()){clearWildlife();return;}
+  const d=dist(p);
+  a.age+=dt;
+  if(d>19||a.age>14){clearWildlife(35);return;}
+  if(a.phase==='stalk'){
+    mesh.rotation.y=Math.atan2(player.x-p.x,player.z-p.z);
+    if(d<5.2){a.phase='crouch';a.age=0;growl(a.cat);}
+  }else if(a.phase==='crouch'&&a.age>1.55){
+    a.phase='rush';a.age=0;
+  }
+  const speed=a.phase==='stalk'?(a.cat?2.65:2.28):a.phase==='rush'?8:a.phase==='flee'?5:0;
+  if(a.phase==='rush'&&(d<1.48||a.age>1.06)){
+    if(d<1.48){
+      restore('health',a.cat?-16:-12);
+      tell(a.name+' bumped you · Head for a bed or fire');
+      if(!reduceMotion)$('shade').animate?.([{background:'#e5643366'},{background:'transparent'}],400);
+    }else tell('You dodged the charge!');
+    a.phase='flee';a.age=0;mesh.rotation.y+=PI;
+    save();
+    if(!state.health){recover();return;}
+  }
+  const nx=p.x+sin(mesh.rotation.y)*dt*speed,nz=p.z+cos(mesh.rotation.y)*dt*speed;
+  if(solids.some(o=>(nx-o.x)**2+(nz-o.z)**2<o.r*o.r)||inRiver(nx,nz)||(a.phase==='flee'&&a.age>2.3)){
+    clearWildlife(38+Math.random()*23);return;
+  }
+  p.set(nx,a.phase==='crouch'?-.115:.03*abs(sin(a.age*speed*3)),nz);
+  for(const foot of mesh.children)if(foot.isGroup)
+    foot.rotation.x=.52*Math.sign(foot.position.x*foot.position.z)*sin(a.age*speed*3);
+  const advice=a.phase==='crouch'?'Dodge sideways!':a.phase==='rush'?'Charging!':'Run to shelter or fire';
+  const warning=a.phase==='flee'?'':a.name+' · '+Math.ceil(d)+' m · '+advice;
+  if($('warning').textContent!==warning)$('warning').textContent=warning;
+  redraw();
 }
 function daylight(){
   const hr=state.time%24;
@@ -1820,12 +2374,22 @@ function finishTask(arrivedByBike=false) {
     state.foundSignal=false;
     state.readings=[];
     if(!state.step){give('stone',3);state.prologue=true;}
+    if(t===story[4])knock(3);
+    if(t===story[6])melody([392,392,784],.38);
+    if(t===story[14]&&!qty('lantern'))give('lantern',1);
+    if(t===story[16])give('fruit',2);
     if(t.site===25&&t.cost.flask)drink();
     state.step++;
     state.finished=state.step===story.length;
-    if(state.step===1 || t.i===t.total-1 || t.site===10 || t.site===48 || t.site===47)refreshWorld(true);
+    if(t.i===t.total-1){
+      for(const [id,n] of Object.entries(memories[t.ch].gift))give(id,n);
+      restore('health',25);
+      melody();
+    }
+    if(state.step<=26 || state.step===bikeStep+1 || t.i===t.total-1 || t.site===10 || t.site===48 || t.site===47)refreshWorld(true);
     if(state.finished){knock(3);showFilm(ending);}
     else if(t===story[1])showFilm(smokeReply);
+    else if(t===story[9])showFilm(riverRescue);
     else if(t.site===10&&t.ch===4)showFilm(reunion);
     else if(t.site===48)showFilm(lastCall);
     else openPage(t.i===t.total-1?'Chapter':'Story');
@@ -1845,11 +2409,100 @@ function tryTask(){
   const t=task();
   if(!t) return;
   if(!built(t)){ openPage('Craft'); return; }
-  if(!afford(t.cost)){ openPage('Journal'); return; }
-  if(t.puzzle) startPuzzle(t.puzzle); else finishTask();
+  if(!afford(t.cost)){ openPage(state.tracked<0?'Recap':'Journal'); return; }
+  if(t===story[4]||t===story[16]){startPull();return;}
+  if(t===story[5]){knock(3);openPage('Call');return;}
+  if(t===story[8]||t===story[22]||t===story[64]){
+    tune=[];mistake=false;openPage('Bells');playSignal();return;
+  }
+  if(scenes.has(t)){sceneBeat=0;openPage('Moment');}
+  else if(t.puzzle) startPuzzle(t.puzzle); else finishTask();
 }
 
-
+// A short playable rescue. The current, rope tension and timing cue share a clock.
+let streamGame, pullCount=0, tension=0, pullTime=0, slips=0;
+function startPull(){
+  pullTime=0;pullCount=0;tension=0;slips=0;
+  openPage('Pull');redraw();
+}
+function pullPage(){
+  return '<div class="row"><div><small>'+(task()===story[4]?'Recover the radio':'Free the otter')+
+    '</small><strong id="pullHint">Tap Pull when the bead is in gold</strong>'+
+    '<div class="lineMeter"><i id="bead"></i></div></div>'+button('Pull','data-pull',true)+button('Leave','data-close')+'</div>';
+}
+function pullLine(){
+  if(view!=='Pull')return;
+  if(abs(tension)>.42&&slips<2){slips++;$('pullHint').textContent='Too tight! Wait for the middle.';return;}
+  pullCount++;slips=0;pullTime=0;tension=-1;melody([330+pullCount*110],.1);
+  if(pullCount===3){
+    if(task()===story[4]){state.foundSignal=true;state.readings=[];state.pin=null;}
+    finishTask();return;
+  }
+  $('pullHint').textContent=pullCount===1?'Good! Two more pulls':'One last pull';
+}
+function drawPull(dt){
+  if(!streamGame){
+    const water=new THREE.Scene(),lens=new THREE.PerspectiveCamera(51,1,.05,24);
+    water.background=paint(0x72b5ad);water.fog=new THREE.Fog(0x9ac8b5,4,13);
+    water.add(model(()=>{
+      block(0,-.17,0,21,.3,18,0x217f82);
+      for(const side of [-1,1]){
+        block(side*6,-.05,0,6,.54,19,0x54734a);
+        for(let j=0;j<24;j++){
+          const p=V(side*(3+hash(j,7)*1.8),0,6-j*.66);
+          mound(p,.7,.32,.6,paint(0x52634c),paint(0x7b9843));
+          for(let k=0;k<6;k++)stem(p,V(p.x+sin(k)*.38,.53+hash(k,j)*.96,p.z+cos(k)*.5),.077,.005,paint(k%2?0x638c33:0x98b641));
+          if(j%2===0)stem(p,V(p.x+.5,9,p.z),.32,.23,paint(0x453b29));
+        }
+      }
+      for(let j=0;j<25;j++)mound(V((hash(j,16)-.5)*12,1,-6-hash(j,3)*3),2,2.5,1.4,paint(0x175443),paint(0x457b35));
+    }));
+    const waves=model(()=>{
+      for(let j=0;j<88;j++)block(hash(j,5)*5.6-2.8,.012,hash(j,8)*13-8,.056,.016,.4+hash(j,2)*.54,j%3?0x3ca59c:0xa3e0c8);
+    });
+    const box=instance('box',0,0),pup=instance('otter',0,0);
+    const line=model(()=>stem(V(),V(0,0,1),.026,.026,paint(0xff9e2c),6));
+    water.add(line,box,pup,waves);streamGame={water,lens,line,box,pup,waves};
+  }
+  const {water,lens,line,box,pup,waves}=streamGame;
+  pullTime+=dt;
+  tension=reduceMotion||slips>=2?0:-cos(pullTime*2.12);
+  $('bead').style.left=(50+46*tension)+'%';
+  $('bead').classList.toggle('ready',abs(tension)<=.42);
+  box.visible=task()===story[4];pup.visible=!box.visible;
+  const item=box.visible?box:pup;
+  item.position.set(tension*.75,-.13+.045*sin(pullTime*5),-1.6+pullCount*.76);
+  item.rotation.z=tension*.13;item.rotation.y=tension*.32;
+  const end=V(.2,.06,4.8);
+  line.position.copy(item.position);line.position.y=.17;line.lookAt(end);line.scale.z=line.position.distanceTo(end);
+  waves.position.z=reduceMotion?0:pullTime*1.4%2;
+  lens.aspect=camera.aspect;lens.updateProjectionMatrix();
+  lens.position.set(0,1.86,4.5);lens.lookAt(0,-.32,0);
+  renderer.render(water,lens);redraw();
+}
+function callPage(){
+  return '<div class="narrative"><div class="eyebrow">A voice on the river</div><h2>“Dad? Please say something.”</h2>'+
+    '<p>Three taps. Kit thinks you’re his dad. He sounds very small. What will you say?</p></div><div class="row">'+
+    button('“I’m Ren. I’ll stay on the line.”','data-reassure="0"',true)+button('“I’m Ren. Whistle along with me.”','data-reassure="1"')+'</div>';
+}
+let tune=[],mistake=false;
+const bellKey=()=>task()===story[64]?[0,0,1,0]:[0,0,1];
+function playSignal(){melody(bellKey().map(n=>n?784:392),.36);}
+function bellPage(){
+  const code=bellKey();
+  return '<div class="narrative"><div class="eyebrow">'+destination().name+'</div><h2>'+
+    (task()===story[8]?'Bring Mara to the light':task()===story[22]?'Listen for the echo':'Send Kit’s signal and Dad’s reply')+
+    '</h2><p>Ring the bells from left to right. '+(mistake?'Try the next unlit note.':'Follow the pattern even with sound off.')+'</p>'+
+    code.map((n,j)=>'<span class="bellNote '+(j<tune.length?'played':'')+'">'+(j<tune.length?'✓ ':'')+(n?'High':'Low')+'</span>').join('')+
+    '</div><div class="row">'+button('Low bell','data-bell="0"',true)+button('High bell','data-bell="1"',true)+button('Hear again','data-listen')+'</div>';
+}
+function ring(n){
+  const code=bellKey();
+  melody([n?784:392]);
+  mistake=n!==code[tune.length];
+  if(!mistake)tune.push(n);
+  if(tune.length===code.length)finishTask();else renderPage();
+}
 // Field puzzles pause survival. Boards persist across visits and reloads.
 const puzzleInfo={
  switch:['Circuit board','Light every square. Each switch flips itself and its four neighbours.'],
@@ -1950,8 +2603,8 @@ function puzzlePage(){
 }
 
 // Ranger trail. The bicycle and the ride share the same paint and cockpit.
-const bikeStop={x:1.25,z:3.85,name:'Red bike · Flight 612'};
-const bikeTask=story[3], trailLength=240, leg=60;
+const bikeStop={x:atlas[37].x+1.65,z:atlas[37].z+3.25,name:'Red bike · Weather Hut'};
+const trailLength=240, leg=60;
 const starLanes=[0,-1.55,1.55,1.55,0,-1.55,0,1.55,-1.55,-1.55,1.55,0];
 const starAt=i=>12+i*19;
 const trailX=d=>4.6*sin(d*.067)+2.8*sin(d*.105);
@@ -2011,9 +2664,16 @@ function trailBike(){
   return frame;
 }
 const parked=trailBike();
-const parkedAtCache=parked.clone();
-parkedAtCache.position.set(1.75,.02,95.2);
-scene.add(parked,parkedAtCache);
+scene.add(parked,camera);
+const bars=model(handlebars);
+bars.visible=false;
+camera.add(bars);
+function toggleBike(){
+  if(!hasBike()||state.ride)return;
+  state.cycling=!state.cycling;
+  tell(state.cycling?'On your bike · Steer as you walk':'On foot');
+  redraw();
+}
 function buildTrail(){
   const oldSeed=seed;seed=424;
   const world=new THREE.Scene(),lens=new THREE.PerspectiveCamera(68,1,.03,57);
@@ -2116,7 +2776,9 @@ const nearBike=()=>onBikeMission() && dist(bikeStop)<4.5;
 const countStars=()=>starLanes.reduce((n,_,i)=>n+((state.ride.mask>>i)&1),0);
 const checkpoint=()=>floor(state.ride.d/leg)*leg;
 function startRide(practice=false){
-  if(!practice&&!nearBike())return;
+  if(practice?!hasBike():!nearBike())return;
+  clearWildlife();headingHome=false;
+  state.cycling=false;
   state.ride={d:0,lane:0,mask:0,practice};
   if(!practice)state.pin=null;
   mountBike();
@@ -2127,7 +2789,7 @@ function mountBike(){
   if(locked)document.exitPointerLock();
   active=true;release();noticeUntil=0;
   $('routeBar').max=trailLength;
-  $('routeName').textContent=state.ride.practice?'Trail practice':'South Cache';
+  $('routeName').textContent=state.ride.practice?'Trail practice':'South Lookout';
   closePage();save();
 }
 function leaveBike(){
@@ -2148,17 +2810,19 @@ function completeRide(){
     message('Trail complete!','You collected '+score+' of '+starLanes.length+' stars. Your best is '+state.bestStars+'. Your story is right where you left it.',button('Ride again','data-practice'));
     return;
   }
-  player.set(atlas[31].x,1.55,atlas[31].z+3);
+  const stop=atlas[bikeTask.site];
+  player.set(stop.x,1.55,stop.z+3);
   camera.rotation.set(-.1,0,0,'YXZ');
-  if(!state.visited.includes(31))state.visited.push(31);
+  if(!state.visited.includes(stop.id))state.visited.push(stop.id);
+  state.cycling=true;
   refreshWorld(true);finishTask(true);
 }
 function ridePage(){
-  return '<small>Ranger trail · Paused</small><h2>'+ (state.ride.practice?'Practice ride':'Ride to South Cache')+'</h2>'+
+  return '<small>Ranger trail · Paused</small><h2>'+ (state.ride.practice?'Practice ride':'Ride to South Lookout')+'</h2>'+
     '<p>Follow the trail across both bridges. The bike follows the bends. Steer to collect stars if you like. There’s no time limit.</p>'+
     '<p>'+(touch?'Hold Pedal with your right thumb. Slide your left thumb sideways to steer. Lift off Pedal to stop.':'Hold W or ↑ to pedal. Use A and D or the arrow keys to steer. Press S or ↓ to brake.')+'</p>'+
     '<div class="row">'+button('Keep riding','data-close',true)+button('Retry from '+checkpoint()+' m','data-retry')+
-    button(state.ride.practice?'End practice':'Back to camp','data-dismount')+'</div>';
+    button(state.ride.practice?'End practice':'Back to Weather Hut','data-dismount')+'</div>';
 }
 function drawRide(now,dt){
   const r=state.ride,{world,lens,cockpit,stars}=course;
@@ -2210,7 +2874,7 @@ function drawRide(now,dt){
 }
 
 // Pack, map, journal and pause screen
-let view='', note=[], locked=false, drag=null, sprinting=false, tired=false, active=false;
+let view='', note=[], locked=false, drag=null, sprinting=false, active=false;
 const keys=new Set(), velocity=V(), desired=V();
 const pages=['Pack','Craft','Journal','Map','Pause'];
 function button(label,action,primary=false,disabled=false) {
@@ -2258,7 +2922,7 @@ function release(){
 let film=null, valley=null, shotFrame=0, shotTime=0, cueAudio;
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function knock(count){
-  if(!window.AudioContext) return;
+  if(!window.AudioContext||$('sound').getAttribute('aria-pressed')!=='true') return;
   try {
     cueAudio??=new AudioContext();
     cueAudio.resume().catch(()=>{});
@@ -2279,6 +2943,7 @@ function showFilm(sequence=opening,replay=false){
   release();
   film={sequence,index:0,replay};
   view='Film';$('modal').hidden=true;
+  document.body.classList.toggle('intro',sequence===opening);
   document.body.classList.add('story');$('film').hidden=false;
   valley??=buildValley();
   showShot();
@@ -2287,6 +2952,7 @@ function showShot(){
   const {sequence,index}=film;
   const row=sequence[index];
   ['filmLabel','filmTitle','filmText','filmNext'].forEach((id,i)=>$(id).textContent=row[i]);
+  if(sequence===opening&&index===2)$('filmNext').textContent=touch?'Walk to the box · Tap Use':'Walk to the box · Press E';
   $('filmSkip').textContent=film.replay?'Back to journal':sequence===opening?'Skip intro':sequence===ending?'Skip ending':'Skip scene';
   if(film.replay&&index===sequence.length-1)$('filmNext').textContent='Back to journal';
   $('filmSteps').innerHTML=sequence.map((_,i)=>'<i class="'+(i<=index?'current':'')+'"></i>').join('');
@@ -2301,6 +2967,13 @@ function drawShot(now){
   const {world,lens,disc,landscape,plane,boat,ocean,propeller}=valley;
   const sea=film.sequence===ending, storm=film.sequence===opening&&film.index===1;
   const reply=film.sequence===smokeReply;
+  if(film.sequence===riverRescue){
+    const shot=lens.clone(),a=innerWidth/innerHeight;
+    shot.aspect=a;shot.fov=42;shot.far=34;shot.updateProjectionMatrix();
+    shot.position.set(film.index?94.7:91.5,1.75,192.85);
+    shot.lookAt(97.5,.5,191.5);sky.position.copy(shot.position);
+    renderer.render(scene,shot);return;
+  }
   if(film.sequence===reunion||film.sequence===lastCall){
     const place=atlas[film.sequence===reunion?10:48];
     const shot=lens.clone(), a=innerWidth/innerHeight;
@@ -2361,11 +3034,12 @@ function drawShot(now){
 function endFilm(){
   const {sequence,replay}=film;
   film=null;cancelAnimationFrame(shotFrame);
-  document.body.classList.remove('story');$('film').hidden=true;canvas.style.filter='';
+  document.body.classList.remove('story','intro');$('film').hidden=true;canvas.style.filter='';
   if(!replay&&sequence===opening)state.prologue=true;
   view='';save();closePage();
   if(replay)openPage('Journal');
-  else if(sequence!==opening && sequence!==ending)openPage('Recap');
+  else if(sequence===ending)openPage('Chapter');
+  else if(sequence!==opening)openPage('Recap');
 }
 function nextShot(){
   if(!film)return;
@@ -2380,12 +3054,16 @@ $('filmSkip').onclick=endFilm;
 function openPage(id) {
   if(state.ride)id='Ride';
   if(!view && locked) document.exitPointerLock();
+  if(view==='Bed'||view==='Pull')redraw();
+  document.body.classList.toggle('pulling',id==='Pull');
+  document.body.classList.toggle('indoors',id==='Bed');
   release(); view=id;
   $('modal').hidden=false;
   $('toast').textContent='';
   renderPage(); save();
 }
 function closePage(){
+  document.body.classList.remove('indoors','pulling');
   view=''; $('modal').hidden=true; canvas.focus();
   last=0; redraw(); updateHud();
 }
@@ -2398,9 +3076,10 @@ function materials(cost) {
 function objective(t) {
   if(!t) return '<h2>Rescued</h2><p>Ren, Mara and Kit made it home. You can still return to the valley to finish your fieldwork.</p>';
   const place=atlas[t.site];
-  if(t===bikeTask)return '<b>Ride the ranger trail to South Cache</b><p>Find the red bike by the wreck · '+Math.round(dist(bikeStop))+' m · '+heading(bikeStop)+'. Follow the trail to the spare radio. The stars are optional.</p>'+ (nearBike()?button('Ride to South Cache','data-mount',true):'');
+  if(t===bikeTask)return '<b>Ride to South Lookout</b><p>Find Kit’s red bike outside Weather Hut · '+Math.round(dist(bikeStop))+' m · '+heading(bikeStop)+'. Ride the trail to unlock the bike for every mission. Stars are optional.</p>'+ (nearBike()?button('Ride to South Lookout','data-mount',true):'');
+  if(t===story[4]&&!state.foundSignal)return '<b>Save the radio</b><p>'+(touch?'Tap Scan':'Press Q')+' to locate the case. Follow the gold ring and pull the line when the current eases.</p>';
   if(t.signal&&!state.foundSignal){
-    return '<b>Locate the '+t.signal.name+'</b><p>'+(touch?'Tap Scan':'Press Q')+' for a distance reading. Move at least 24 m between readings. The case lies where the rings on your map intersect. Three readings reveal its position.</p><p class="warm">'+state.readings.length+' / 3 readings · Then return to '+place.name+' to complete the objective.</p>';
+    return '<b>Locate the '+t.signal.name+'</b><p>'+(state.readings.length?'Follow the gold marker':(touch?'Tap Scan':'Press Q')+' once to reveal the location')+'. Bring it back to '+place.name+'.</p>';
   }
   return '<b>'+t.action+'</b><p>'+place.name+' · '+Math.round(dist(place))+' m · '+heading(place)+'</p>'+
     (needsBuild(t)?'<p>'+ (built(t)?'Built. '+(touch?'Tap Use':'Press E')+' near the marker to check in.':touch?'Tap Find to locate supplies. Open Craft and build within 12 m of the marker.':'Press C and build within 12 m of the marker. Use B to find supplies.')+'</p>':'')+
@@ -2418,46 +3097,104 @@ function packPage(){
   return body+'<p>'+(touch?'Tap Find to show nearby supplies for nine seconds. Tap Gather when you’re within 3 m.':'B shows nearby supplies for nine seconds. Press F to gather within 3 m.')+' Tools work automatically.</p>'+openButton('Craft','Craft supplies',true);
 }
 function craftPage(){
-  return '<small>Workshop</small><h2>Craft & build</h2><p>Structures go 2.4 m ahead. Point toward clear ground before opening this page.</p><div id="feedback" role="status"></div>'+
-    Object.entries(recipes).map(([id,[cost,desc]])=>{
+  const plan=nextStep(),first=plan.recipe;
+  const ordered=Object.entries(recipes);
+  if(first)ordered.sort(([a],[b])=>Number(b===first)-Number(a===first));
+  return '<small>Crafting</small><h2>'+(first?plan.why:plan.line)+'</h2>'+
+    '<p id="feedback" role="status">'+(structures.includes(first)?'Face a clear spot a few steps ahead.':first?'Make the highlighted item first.':plan.point?'Close Craft and follow the gold diamond.':'')+'</p>'+
+    ordered.map(([id,[cost,desc]])=>{
       const have=tools.includes(id)&&qty(id), cold=needsFire(id)&&!nearCamp('fire');
-      return '<div class="row item"><div><b>'+names[id]+'</b><div class="sub">'+desc+'</div>'+materials(cost)+'</div>'+
-        button(have?'Owned':cold?'Need fire':structures.includes(id)?'Build':'Craft','data-craft="'+id+'"',!have&&!cold&&afford(cost),have||cold||!afford(cost))+'</div>';
+      return '<div class="row item'+(id===first?' featured':'')+'"><div><b>'+names[id]+'</b><div class="sub">'+desc+'</div>'+materials(cost)+'</div>'+
+        button(have?'Owned':cold?'Need fire':(structures.includes(id)?'Build':'Make')+(id===first?' '+names[id]:''),'data-craft="'+id+'"',id===first&&!cold&&afford(cost),have||cold||!afford(cost))+'</div>';
     }).join('');
 }
 const chapterNo=t=>'Chapter 0'+(t.ch+1)+' of 06';
-function storyGuide(t){
-  if(!t)return '';
-  if(t.signal&&!state.foundSignal)return 'The cargo scanner can locate the tagged '+t.signal.name+'.';
-  if(t===story[0])return 'Find out where Mara landed.';
-  if(t===story[1])return 'Show Mara you survived the crash.';
-  if(t===story[2])return 'Keep the route map dry.';
-  if(t===bikeTask)return 'Take the red bike to find the spare radio at South Cache.';
-  return chapters[t.ch][1];
+function directionText(plan){
+  if(plan.point){
+    const turn=abs(wrap(angleTo(plan.point)+camera.rotation.y))>PI*.58;
+    return (turn?'Turn around and follow':'Follow')+' the gold diamond · '+Math.ceil(dist(plan.point))+' m · '+coords(plan.point);
+  }
+  if(plan.recipe)return 'The recipe you need is at the top of Craft.';
+  if(plan.supply)return touch?'Use the button outlined in gold.':'You’re close enough to pick it up.';
+  if(plan.buttonId==='quick'&&signal())return 'Your scanner will mark the lost item in gold.';
+  if(plan.buttonId==='interact')return 'You’re in the right spot.';
+  return '';
+}
+function instruction(plan){
+  return '<div class="next"><small>What to do now</small><h2>'+plan.line+'</h2><p>'+directionText(plan)+'</p></div>';
 }
 function storyRecap(){
-  const t=story[state.step],last=story[state.step-1];
-  if(!t)return '<div class="narrative"><div class="eyebrow">Flight 612 · Rescued</div><h2>Keep this one</h2><p>'+last.note+'</p></div>';
-  return '<div class="narrative"><div class="eyebrow">'+chapterNo(t)+' · Story so far</div><h2>'+mainTitles[t.ch]+'</h2><p>'+chapters[t.ch][2]+'</p>'+
-    '<b class="good">'+chapters[t.ch][1]+'</b></div>'+
-    (last?'<small>Latest lead · '+atlas[last.site].name+'</small><p class="quote">'+last.note+'</p>':'')+
-    '<div class="lead"><small>Main story　·　Step '+(t.i+1)+' of '+t.total+'</small><br>'+objective(t)+'</div>';
+  const t=story[state.step],last=story[state.step-1],[,title,why]=rescueNow();
+  const plan=nextStep(t,true);
+  return '<div class="brief"><section><small>'+(t?chapterNo(t)+' · Help Kit get home':'Rescued')+'</small>'+
+    '<h2>'+title+'</h2><p>'+why+'</p></section>'+instruction(plan)+'</div>'+
+    (t&&plan.buttonId!=='interact'&&t!==bikeTask?'<p class="taskInfo">'+atlas[t.site].name+' · '+t.action+'</p>':'')+
+    (last?'<details class="recent"><summary>Last clue · '+atlas[last.site].name+'</summary><p>'+last.note+'</p></details>':'');
 }
 function resumeStoryButton(){
-  return state.tracked>=0||state.pin!=null ? button('Follow main story','data-track="-1"',true):button('Continue','data-close',true);
+  return state.tracked>=0||state.pin!=null||headingHome?button('Follow main story','data-track="-1"',true):button('Continue','data-close',true);
 }
 function recapPage(){
-  return storyRecap()+'<div class="row">'+resumeStoryButton()+openButton('Journal','Open journal')+button('Replay opening','data-replay="start"')+'</div>';
+  const extra=state.tracked>=0||state.pin!=null||headingHome;
+  return storyRecap()+'<div class="row">'+resumeStoryButton()+(extra?button('Keep current route','data-close'):'')+openButton('Journal','Journal')+'</div>';
+}
+// Each postcard can be answered once. Earlier answers echo aboard Kestrel.
+const memories=[
+  {title:'A seat at breakfast',from:'Mara · a voice in the rain',gift:{meal:2,water:2},
+   letter:'“Kit made me promise to save you a place at breakfast,” Mara says. “He put a leaf down for your plate. He’s out looking for a bigger leaf.”',
+   choices:[['Save me the spoon','“Still in my pocket. You’ll have to wash it.” For the first time since the crash I hear her laugh.'],['I saw your light','“Good. My arm was getting tired.” She stays on the line until the rain stops.']]},
+  {title:'A hand to hold',from:'Kit · folded blue paper',gift:{salve:2,cord:4},
+   letter:'“When I got scared, Mara held my hand. I thought you might get scared too. So I drew you mine. You can keep it.”',
+   choices:[['Draw my hand beside his','Two blue hands on the wall. Whoever comes through here next will have a friend too.'],['Fold it into my pocket','I tuck it inside my glove. My next few steps sound much steadier.']]},
+  {title:'The fourth rider',from:'Kit · under the bike bell',gift:{water:3,meal:2},
+   letter:'“I fixed the bell. One ring means I’m here. Two means wait for me. Three means I’m too happy to stop at two.” A tiny green parrot is drawn riding on my helmet.',
+   choices:[['Ring once','One clear note sails over the trees. Somewhere below the hut a parrot whistles it back.'],['Ring three times','A parrot answers with four. All right, little show-off. You win.']]},
+  {title:'Permission to call',from:'Mara · a last second on the intercom',gift:{cell:3,wire:5},
+   letter:'“Kit’s been practising what to say to his dad. He got as far as ‘Hello’ and cried. What should I tell him?”',
+   choices:[['Hello is plenty','“He likes that. Now he’s trying it in his deepest captain’s voice.”'],['Tell him to tap','Three small knocks come through the earpiece. For a moment the whole valley feels like one room.']]},
+  {title:'The porch light',from:'Kestrel · an open channel',gift:{glass:3,cell:3,wire:4},
+   letter:'“Every evening I leave the deck lamp on for my boy,” his dad says. “Tonight I’ve put two more beside it. One for each of you.”',
+   choices:[['Ask Kit to look','“I see them!” His voice breaks into a laugh. “Ren, the whole boat looks like a birthday cake.”'],['Thank his dad','“You brought my boy’s voice across a mountain. I can manage a few lamps.”']]},
+  {title:'Room for four',from:'Six weeks later · aboard Kestrel',gift:{},
+   letter:'Kit hands me a parcel. Inside is a tiny model of Flight 612 with a little green parrot riding on the roof. Under each wing he’s painted a word. “Everyone.” “Home.”',
+   choices:[['Put it by the wheel','Each time the boat dips, the little plane takes off again. This time we’re all here to watch it land.'],['Give Kit the recorder','He presses the red button. “This is Captain Kit. All aboard. Nobody’s getting left behind.” We knock back together.']]}
+];
+function melody(notes=[392,494,587,784],interval=.14){
+  if($('sound').getAttribute('aria-pressed')!=='true'||!window.AudioContext)return;
+  try{
+    cueAudio??=new AudioContext();
+    cueAudio.resume().catch(()=>{});
+    notes.forEach((hz,i)=>{
+      const o=cueAudio.createOscillator(),g=cueAudio.createGain(),t=cueAudio.currentTime+i*interval;
+      o.frequency.value=hz;g.gain.setValueAtTime(.0001,t);
+      g.gain.exponentialRampToValueAtTime(.073,t+.025);
+      g.gain.exponentialRampToValueAtTime(.0001,t+.84);
+      o.connect(g).connect(cueAudio.destination);o.start(t);o.stop(t+.85);
+    });
+  }catch{}
+}
+function souvenir(ch){
+  const m=memories[ch],answer=m.choices[state.replies[ch]];
+  const echo=ch===5&&state.replies[0]>=0?(state.replies[0]===0?'Mara hands me a spoon. “Your turn to wash it.” ':'Mara flashes a mirror at me across the breakfast table. '):'';
+  return '<div class="narrative"><div class="eyebrow">'+m.from+'</div><h2>'+m.title+'</h2><p>'+echo+(ch===5&&state.replyToKit>=0?(state.replyToKit?'Kit whistles the little tune we shared on the river. ':'Kit squeezes my hand. “You stayed on the line.” '):'')+m.letter+'</p>'+
+    (answer?'<b class="good">'+answer[0]+'</b><p>'+answer[1]+'</p></div>':'</div><div class="row">'+
+    m.choices.map(([line],i)=>button(line,'data-answer="'+ch+'" data-choice="'+i+'"',!i)).join('')+'</div>');
+}
+function chapterPage(){
+  const t=story[state.step-1],ch=t.ch,m=memories[ch];
+  const gift=Object.entries(m.gift).map(([id,n])=>'+'+n+' '+names[id]).join('　');
+  const onward=state.finished?'Explore the valley':ch===2&&nearBike()?'Ride to South Lookout':'Begin chapter '+(ch+2);
+  return '<div class="postcard"><div class="stampArt">'+icon(['sun','Use','Ride','Journal','moon','health'][ch])+'</div><small>Chapter 0'+(ch+1)+' complete</small><h2>'+mainTitles[ch]+'</h2><b>'+ (ch===2?'Red bike mission unlocked':gift||'All four home safely')+'</b>'+
+    '<p>'+t.note+'</p></div><div>'+souvenir(ch)+
+    '<div class="row">'+button(onward,ch===2&&nearBike()?'data-mount':'data-close',state.replies[ch]>=0)+openButton('Journal','Journal')+'</div></div>';
 }
 function storyPage(){
   const last=story[state.step-1],next=story[state.step];
-  const speaker=last===story[0]?'Flight recorder':last.site===10?'Mara & Kit':atlas[last.site].name;
-  const nextChapter=last.ch!==next.ch;
-  const headline=last===story[0]?'Mara is alive':nextChapter?mainTitles[last.ch]:atlas[last.site].name;
-  return '<div class="narrative"><div class="eyebrow">'+(nextChapter?speaker+' · Chapter complete':last===story[0]?'Flight 612 · Recorded message':last.action)+'</div><h2>'+headline+'</h2><p>'+last.note+'</p>'+(last===bikeTask?'<b class="good">Trail complete · Best ride ★ '+state.bestStars+' / '+starLanes.length+'</b>':'')+'</div>'+
-    (nextChapter?'<small>'+chapterNo(next)+'</small><h2>'+mainTitles[next.ch]+'</h2><p>'+chapters[next.ch][1]+'</p>':'')+
-    '<div class="lead"><small>Next lead</small><br>'+objective(next)+'</div><div class="row">'+
-    button(nextChapter?'Begin chapter '+(next.ch+1):'Continue','data-close',true)+openButton('Journal')+'</div>';
+  const headline=last===story[0]?'Mara is alive':last===bikeTask?'The bike is yours':atlas[last.site].name;
+  return '<div class="brief"><section><small>'+(last===story[0]?'Mara · Recorded message':last.action)+'</small><h2>'+headline+'</h2><p>'+last.note+'</p>'+
+    (last===bikeTask?'<b class="good">'+(touch?'Tap Walk or Bike':'Press V')+' to switch anytime. Best ride ★ '+state.bestStars+' / '+starLanes.length+'</b>':'')+
+    '</section>'+instruction(nextStep(next,true))+'</div><div class="row">'+
+    button('Continue','data-close',true)+openButton('Journal','Story so far')+'</div>';
 }
 function journalPage(){
   const i=state.tracked,left=sideQuests.filter((q,k)=>done(k)).length;
@@ -2466,11 +3203,12 @@ function journalPage(){
     if(ch>chapter)return '<div class="chapterRow sub">Chapter 0'+(ch+1)+'　·　Undiscovered</div>';
     const entries=story.filter((o,k)=>k<state.step&&o.ch===ch);
     return '<details class="chapterRow"><summary>0'+(ch+1)+'　'+mainTitles[ch]+'　'+entries.length+'/'+rows.length+'</summary>'+
+      (entries.length===rows.length?souvenir(ch):'')+
       (entries.length?entries.map(o=>'<h3>'+atlas[o.site].name+' · '+o.action+'</h3><p>'+o.note+'</p>').join(''):'<p>Your first discovery will appear here.</p>')+'</details>';
   }).join('');
   return storyRecap()+'<div class="row">'+resumeStoryButton()+button('Replay opening','data-replay="start"')+
     (state.finished?button('Replay ending','data-replay="end"'):'')+'</div>'+
-    '<div class="lead"><b>Ranger trail　·　★ '+state.bestStars+' / '+starLanes.length+'</b><p>Practice steering and collect stars. Return here when you finish.</p>'+button('Practice bike ride','data-practice')+'</div>'+
+    (hasBike()?'<div class="lead"><b>Ranger trail　·　★ '+state.bestStars+' / '+starLanes.length+'</b><p>'+(touch?'Tap Bike or Walk':'Press V')+' to ride anywhere. Practice runs return here.</p>'+button('Practice bike ride','data-practice')+'</div>':'')+
     (i>=0?'<div class="lead"><small>Tracking sidequest · '+sideQuests[i].title+'</small><br>'+objective(task())+'</div>':'')+
     '<h3>Flight log　·　'+state.step+' of '+story.length+'</h3><progress value="'+state.step+'" max="'+story.length+'"></progress>'+
     '<details class="chapterRow"><summary>Prologue　·　The last pickup</summary>'+opening.map(row=>'<p>'+row[2]+'</p>').join('')+'</details>'+history+
@@ -2479,15 +3217,42 @@ function journalPage(){
       (done(k)?'<span class="good">Completed</span>':button(i===k?'Tracking':'Track','data-track="'+k+'"',i!==k,i===k))+'</div><p>'+q.summary+' <span class="good">'+q.reward+'</span></p>'+
       (!done(k)?objective(q.steps[state.side[k]]):'')+'</div>').join('')+'</details>';
 }
+// Short routes for testing on a phone. Never write these runs into the main slot.
+function tryRoute(route){
+  if(!previewOriginal){save();previewOriginal=state;}
+  if(route==='start'){beginRun(initial());return;}
+  if(route==='river'||route==='pup'){
+    const river=route==='river';
+    beginRun({...initial(),prologue:true,step:river?4:16,seconds:80,
+      pos:river?[86,96]:[96,-92.7],yaw:river?-PI/2:0,pitch:-.22,time:10});
+    active=true;updateHud();return;
+  }
+  const night=route==='night';
+  const hut=atlas[37],run=initial();
+  Object.assign(run,{prologue:true,step:story.indexOf(bikeTask)-1,seconds:80,
+    time:night?20:8,pos:[hut.x,hut.z+(night?13:3)],yaw:0,pitch:-.14,
+    checkpoint:[hut.x,hut.z+2],inv:{meal:3,water:3,flask:1,mallet:1,spade:1}});
+  beginRun(run);active=true;wildDelay=night?2:8;
+  headingHome=night;updateHud();redraw();
+  tell(night?'Find the hut · Tap Bed when you reach it':'You’re at Weather Hut');
+}
 function pausePage(){
-  return '<small>Game paused</small><h2>Lost Signal</h2><p>Your flight went down in the jungle. Follow the gold marker, recover the radio and guide your crew home.</p>'+
-    (touch?'<div class="box"><b>Touch controls</b><p>Drag anywhere on the left half to walk. Drag farther to run. Swipe on the right half to look around. Tap Use near a gold marker, or Ride near the bike.</p><p>Find shows supplies for nine seconds. Tap Gather within 3 m. Open your pack for food, water and crafting. Tap Scan when you’re looking for luggage tags.</p></div>':
-    '<div class="box"><b>Controls</b><p>WASD to walk · Shift to run · Click or drag to look · Esc to release the pointer · E to interact · F to gather · R to drink or fill · T to rest at a shelter.</p>'+
+  const routes='<div class="box">'+
+    '<p>Try any scene without changing your saved story. Come back to Pause to return.</p><div class="row">'+
+    button('River rescue','data-demo="river"',true)+button('Otter rescue','data-demo="pup"')+button('Play the opening','data-demo="start"')+
+    button('Night escape','data-demo="night"')+button('Drawing & bike','data-demo="bike"')+'</div></div>';
+  if(previewOriginal)return '<small>Test route · No autosave</small><h2>Lost Signal</h2><div class="row">'+
+    button('Resume test','data-close',true)+button('Return to my story','data-return')+'</div>'+routes;
+  const hour=state.time%24, time='Day '+(1+floor(state.time/24))+' · '+String(floor(hour)).padStart(2,'0')+':'+String(floor(hour*60%60)).padStart(2,'0');
+  return '<small>Game paused</small><h2>'+time+'</h2><p>'+rescueNow()[2]+'</p><div class="row">'+button('Resume','data-close',true)+openButton('Recap','What do I do?')+'</div>'+
+    '<details class="recent"><summary>Try the update</summary>'+routes+'</details>'+
+    (touch?'<div class="box"><b>Touch controls</b><p>Drag anywhere on the left half to walk. Drag farther to run. Swipe on the right half to look around. Tap Use near a gold marker, or Ride near the bike.</p><p>Find shows supplies for nine seconds. Tap Gather within 3 m. Open your pack for food, water and crafting. Use Scan to find a lost signal. Your compass shows metres from the wreck. Run as long as you like.</p></div>':
+    '<div class="box"><b>Controls</b><p>WASD to walk · Shift to run · Click or drag to look · Esc to release the pointer · E to interact · F to gather · R to drink or fill · T to find or enter a shelter · V to ride or walk after unlocking the bike.</p>'+
     '<p>I for pack · C for crafting · J for journal · M for map · P to pause. All menus pause survival.</p></div>'+
     '<p>Press B for a brief supply bearing, then F to gather within 3 m. Use Q for tagged story items.</p>')+
-    '<p>A shelter sets your recovery point. At night, find a fire, sleep or carry a lantern.</p>'+
+    '<p>After dark, dodge charging animals sideways or run to a fire. Use Bed to find a shelter or ranger hut and sleep safely inside. After the ranger trail, switch between Bike and Walk anytime.</p>'+
     '<p>'+elapsedText()+' played · '+state.respawns+' recoveries · '+(storageOK?(mobileApp?'Saved on this device.':'Autosaved in this browser.'):'Local saving unavailable. Keep this page open.')+'</p>'+
-    '<div class="row">'+button('Resume','data-close',true)+(mobileApp?'':button(touch?'Hide touch controls':'Show touch controls','data-touch'))+button('Save game','data-save')+button('Export save','data-export')+
+    '<div class="row">'+(mobileApp?'':button(touch?'Hide touch controls':'Show touch controls','data-touch'))+button('Save game','data-save')+button('Export save','data-export')+
     button('Import save','data-import')+button('New game','data-reset')+openButton('Privacy','Privacy policy')+'</div>'+
     '<p id="feedback" role="status"></p><input type="file" id="loadSave" hidden accept=".json,application/json">';
 }
@@ -2539,7 +3304,10 @@ function checkedRun(file){
   run.prologue=!!data.prologue||run.step>0;
   run.readings=data.readings.slice(0,3).map(o=>({x:coordinate(o.x),z:coordinate(o.z),r:number(o.r,0,1000)}));
   // A portable copy restarts unfinished puzzle boards without resetting objectives.
-  return run;
+  run.cycling=data.cycling;
+  run.trailVersion=data.trailVersion;run.replyToKit=data.replyToKit;
+  run.replies=data.replies;
+  return migrateRun(run);
 }
 function importRun(){
   const input=$('loadSave');
@@ -2558,7 +3326,8 @@ function importRun(){
   input.click();
 }
 function beginRun(run){
-  state=run; pendingSave=null; active=false; tired=false; release();
+  clearWildlife();headingHome=false;bed=null;scoutUntil=0;guidance=null;
+  state=run; pendingSave=null; active=false; release();
   restorePose(); refreshWorld(true); save(); closePage(); tick();
   if(!state.prologue&&!state.step)showFilm();
 }
@@ -2566,9 +3335,18 @@ function notePage(){
   return '<small>Flight 612　·　Field journal</small><h2>'+note[0]+'</h2><p style="font-size:17px;color:#ebf6ef">'+note[1]+'</p><p>'+note[2]+'</p>'+
     '<div class="box"><small>Next objective</small><br>'+objective(task())+'</div><div class="row">'+button('Continue','data-close',true)+openButton('Journal')+'</div>';
 }
+// Local metres relative to Flight 612. Three.js positive Z points south.
+function coords(p){return 'E '+Math.round(p.x)+'  ·  N '+Math.round(-p.z);}
+function compass(){
+  const facing=directions[(Math.round(-camera.rotation.y*4/PI)+8)%8];
+  const html='<b>'+facing+'</b>'+coords(player);
+  if($('position').innerHTML!==html)$('position').innerHTML=html;
+}
 function mapPage(){
+  const next=nextStep().point;
   return '<small>'+state.visited.length+' / 49 visited　·　'+state.stamps.length+' / 49 caches</small><h2>Valley map</h2>'+
-    '<p>You are the white arrow. Gold marks your objective, blue marks water and green marks camps. Select a site for details.</p>'+
+    '<p><b>You</b>　'+coords(player)+(next?'　 <b class="warm">Gold</b>　'+coords(next):'')+'</p>'+
+    '<p>Metres east and north of the wreck. Negative values mean west or south. The white arrow is you. Tap a place to see its coordinates.</p>'+
     '<canvas id="atlas" width="1100" height="900"></canvas><div id="mapInfo" class="box">'+objective(task())+'</div>'+
     '<p>Each site has an off-trail supply cache. Inspect the site on the map for its bearing. Every fifth cache adds a power cell.</p>';
 }
@@ -2587,8 +3365,9 @@ function drawMap(){
   for(let i=-288;i<=320;i++) ctx.lineTo(...project(loc(waterAt(i),i)));
   ctx.strokeStyle='#4eabb7';ctx.lineWidth=11;ctx.stroke();
   ctx.textAlign='center';ctx.font='bold 20px Segoe UI';
+  const marker=nextStep().point;
   for(const o of atlas){
-    const [x,y]=project(o), selected=target()===o||(target()===bikeStop&&o.id===24);
+    const [x,y]=project(o),selected=marker===o||(marker===bikeStop&&o.id===37);
     const color=selected?'#ffda80':['pool','falls','bridge'].includes(o.kind)?'#7bcfea':state.visited.includes(o.id)?'#ccf78d':'#bdcdc5';
     circle(x,y,selected?14:9,color);
     if(state.stamps.includes(o.id)) circle(x,y,5,'#10231f');
@@ -2597,15 +3376,7 @@ function drawMap(){
     if(state.visited.includes(o.id)&&!state.stamps.includes(o.id)) circle(...project(cacheSite(o)),5,'#f4c176');
   }
   for(const o of state.camp) circle(...project(o),6,'#82ff5a');
-  if(signal()){
-    ctx.lineWidth=3;ctx.strokeStyle='#ffcc5c';
-    for(const o of state.readings){
-      const [x,y]=project(o);
-      circle(x,y,6,'#ffcc5c');
-      ctx.beginPath();ctx.ellipse(x,y,o.r*1.56,o.r*1.31,0,0,TAU);ctx.stroke();
-    }
-    if(state.readings.length>=3)circle(...project(signal()),14,'#ffda80');
-  }
+  if(marker)circle(...project(marker),11,'#ffda80');
   ctx.save();ctx.translate(...project(player));ctx.rotate(-camera.rotation.y);ctx.beginPath();
   ctx.moveTo(0,-18);ctx.lineTo(-13,13);ctx.lineTo(0,7);ctx.lineTo(13,13);ctx.closePath();
   ctx.strokeStyle='#071819';ctx.lineWidth=6;ctx.stroke();ctx.fillStyle='white';ctx.fill();ctx.restore();
@@ -2615,15 +3386,17 @@ function drawMap(){
     const x=(e.clientX-b.left)*1100/b.width,y=(e.clientY-b.top)*900/b.height;
     const place=atlas[clamp(Math.round((y-461)/125.76)+3,0,6)*7+clamp(Math.round((x-550)/149.76)+3,0,6)];
     const cache=cacheSite(place);
-    $('mapInfo').innerHTML='<b>'+place.name+'</b> · '+heading(place)+' · '+Math.round(dist(place))+' m<p>'+
+    $('mapInfo').innerHTML='<b>'+place.name+'</b> · '+coords(place)+' · '+heading(place)+' · '+Math.round(dist(place))+' m<p>'+
       (state.stamps.includes(place.id)?'Cache recovered.':'Search '+Math.round(dist(place,cache))+' m '+heading(cache,place)+' of this site for a supply case.')+'</p>'+
       button('Pin '+place.name,'data-pin="'+place.id+'"',true)+ (state.pin!=null?button('Clear pin','data-pin="-1"'):'');
   };
 }
 function renderPage(keep=false){
+  $('panel').classList.toggle('letter',view==='Chapter');
+  $('panel').classList.toggle('reading',view==='Story'||view==='Recap');
   const scroll=keep?$('page').scrollTop:0;
-  $('tabs').innerHTML=(state.ride?[]:pages).map(id=>button(id,'data-open="'+id+'"',view===id)).join('')+button('×','data-close aria-label="Close"');
-  const make={Ride:ridePage,Note:notePage,Story:storyPage,Chapter:storyPage,Recap:recapPage,Pack:packPage,Craft:craftPage,Map:mapPage,Pause:pausePage,Journal:journalPage,Puzzle:puzzlePage,
+  $('tabs').innerHTML=(state.ride||view==='Bed'?[]:pages).map(id=>button(id,'data-open="'+id+'"',view===id)).join('')+button('×','data-close aria-label="Close"');
+  const make={Pull:pullPage,Call:callPage,Bells:bellPage,Ride:ridePage,Note:notePage,Story:storyPage,Chapter:chapterPage,Moment:scenePage,Bed:bedPage,Recap:recapPage,Pack:packPage,Craft:craftPage,Map:mapPage,Pause:pausePage,Journal:journalPage,Puzzle:puzzlePage,
     Privacy:()=>$('gamePrivacy').innerHTML+openButton('Pause','Back to pause',true),
     Load:()=>'<h2>Load day '+(1+floor(pendingSave.time/24))+'?</h2><p>This replaces the current run with the imported save. Unfinished puzzles restart. Completed objectives are preserved.</p>'+openButton('Pause','Cancel',true)+' '+button('Load expedition','data-load'),
     Reset:()=>'<h2>Start over?</h2><p>This will replace the saved expedition on this device.</p>'+openButton('Pause','Cancel',true)+' '+button('Replace save','data-confirm')};
@@ -2647,15 +3420,99 @@ const directions=['N','NE','E','SE','S','SW','W','NW'];
 const angleTo=(o,p=player)=>Math.atan2(o.x-p.x,p.z-o.z);
 const heading=(o,p=player)=>directions[(Math.round(angleTo(o,p)*4/PI)+8)%8];
 const wrap=r=>Math.atan2(sin(r),cos(r));
-const target=()=>state.pin!=null?atlas[state.pin]:onBikeMission()?bikeStop:signal() ? (state.readings.length>=3?signal():null) :destination();
+const target=()=>state.pin!=null?atlas[state.pin]:onBikeMission()?bikeStop:signal() ? (state.readings.length>0?signal():null) :destination();
 const lostItem=instance('box',0,0);
 lostItem.visible=false;scene.add(lostItem);
 const closest=(list,range)=>list.reduce((best,o)=>dist(o)<(best?dist(best):range)?o:best,null);
-let scoutUntil=0;
-function localLoot(){
-  if(!state.step&&state.tracked<0) return null;
-  return closest(nearby,3);
+let scoutUntil=0, guidance=null;
+// Compute one actionable instruction. Keep it stable between HUD ticks
+// so the movement loop only has to project the selected waypoint.
+function nearestSupply(id){
+  const local=closest(nearby.filter(o=>o.id===id),100);
+  if(local)return local;
+  const i=Math.round(player.x/15),j=Math.round(player.z/15);
+  let best=null;
+  for(let r=3;r<=21;r++){
+    for(let a=i-r;a<=i+r;a++)for(let b=j-r;b<=j+r;b++){
+      if(max(abs(a-i),abs(b-j))!==r)continue;
+      const o=supplySite(a,b);
+      if(o.id!==id||max(abs(o.x),abs(o.z))>316||inRiver(o.x,o.z)||state.harvest[o.key]>state.seconds)continue;
+      if(!best||dist(o)<dist(best))best=o;
+    }
+    if(best)return best;
+  }
+  return null;
 }
+function guide(why,line,point=null,buttonId='',recipe='',supply=''){
+  return {why,line,point,buttonId,recipe,supply};
+}
+function nextStep(t=task(),mainOnly=false){
+  const side=!mainOnly&&state.tracked>=0;
+  const why=side?sideQuests[state.tracked].title:rescueNow()[1];
+  const tap=(label,key)=>touch?'Tap '+label:'Press '+key;
+  if(!mainOnly&&headingHome){
+    return atDoor()?guide('Safe inside',tap('Bed','T')+' to enter',null,'quick'):
+      guide('Find shelter','Follow the diamond to a bed',shelter());
+  }
+  if(!mainOnly&&state.pin!=null){
+    const pin=atlas[state.pin];
+    return guide('Map pin','Go to '+pin.name,pin);
+  }
+  if(!t)return guide(why,'Choose a sidequest in Journal');
+  const site=atlas[t.site];
+  if(t===bikeTask)return dist(bikeStop)<4.5?guide(why,tap('Ride','E')+' for South Lookout',null,'interact'):
+    guide(why,'Find the red bike at Weather Hut',bikeStop);
+  if(t.signal&&!state.foundSignal){
+    if(t===story[4]&&dist(t.signal)<5)return guide('Rescue the radio',tap('Use','E')+' to grab the line',null,'interact');
+    if(dist(t.signal)<5)return guide(why,tap('Use','E')+' to collect the '+t.signal.name,null,'interact');
+    return state.readings.length?guide(why,'Find the '+t.signal.name,t.signal):
+      guide(why,tap('Scan','Q')+' to find the '+t.signal.name,null,'quick');
+  }
+  const build=needsBuild(t),goal=build&&!built(t)?build:null;
+  function make(id,purpose){
+    return guide(purpose,tap('Craft','C')+' → '+names[id],null,'quick',id);
+  }
+  function missing(cost,purpose){
+    for(const [id,n] of Object.entries(cost)){
+      if(qty(id)>=n)continue;
+      if(id==='water'&&qty('flask')){
+        const water=closest([...atlas.filter(o=>['pool','falls'].includes(o.kind)),...state.camp.filter(o=>o.id==='catcher'),loc(waterAt(player.z),max(-290,player.z))],1000);
+        return waterNearby()?guide(purpose,tap('Drink','R')+' to refill',null,'quick'):guide(purpose,'Go to water to refill',water);
+      }
+      if(recipes[id]||id==='water'){
+        const part=id==='water'?'flask':id;
+        const prep=missing(recipes[part][0],'Make '+names[part].toLowerCase());
+        if(prep)return prep;
+        if(needsFire(part)&&!nearCamp('fire')){
+          const fire=closest(state.camp.filter(o=>o.id==='fire'),65);
+          if(fire)return guide('Make '+names[part].toLowerCase(),'Go to your campfire',fire);
+          return missing(recipes.fire[0],'Build a campfire')||make('fire','You need a fire');
+        }
+        return make(part,purpose);
+      }
+      const spot=nearestSupply(id),name=names[id].toLowerCase();
+      if(spot&&dist(spot)<3)return guide(purpose,tap('Gather','F')+' for '+name,null,'find','',id);
+      return guide(purpose,spot?'Collect '+name+' · '+qty(id)+'/'+n:tap('Find','B')+' for '+name,spot,'','',id);
+    }
+    return null;
+  }
+  const lack=missing(goal?recipes[goal][0]:t.cost,goal?'Build a '+names[goal].toLowerCase():t.action);
+  if(lack)return lack;
+  if(goal){
+    if(dist(site)>9)return guide('Build a '+names[goal].toLowerCase(),'Return to '+site.name,site);
+    return make(goal,why);
+  }
+  const ready=dist(site)<(build?12:4.5);
+  if(t===story[0])return ready?guide(why,tap('Use','E')+' to hear Mara',null,'interact'):guide(why,'Walk to the orange box',site);
+  if(ready)return guide(site.name,tap('Use','E')+' · '+t.action,null,'interact');
+  return guide(t.action,'Go to '+site.name,site);
+}
+function localLoot(){
+  if(!state.step&&state.tracked<0)return null;
+  const wanted=guidance?.supply;
+  return (wanted&&closest(nearby.filter(o=>o.id===wanted),3))||closest(nearby,3);
+}
+const scouting=()=>performance.now()<scoutUntil;
 function scout(){
   if(!state.step&&state.tracked<0){tell('Check the orange recorder first.');return;}
   scoutUntil=performance.now()+9000;
@@ -2682,8 +3539,10 @@ function supplyBearing(){
 }
 function interaction(){
   const t=task(), dest=destination();
-  if(signal() && dist(signal())<5) return ['Retrieve '+signal().name,recoverSignal];
-  if(nearBike())return ['Ride to South Cache',()=>startRide()];
+  const door=atDoor();
+  if(door&&headingHome)return ['Enter shelter',()=>enterShelter(door)];
+  if(signal() && dist(signal())<5) return [t===story[4]?'Grab the line':'Retrieve '+signal().name,recoverSignal];
+  if(nearBike())return ['Ride to South Lookout',()=>startRide()];
   if(t!==bikeTask && !signal() && dest && dist(dest)<(needsBuild(t)?12:4.5)) {
     const build=needsBuild(t);
     if(!build||built(t))return [build?'Check in · '+names[build]:t.action,tryTask];
@@ -2696,14 +3555,14 @@ function interaction(){
     return ['Gather '+names[drop.id].toLowerCase(),()=>gather(drop)];
   }
   if(waterNearby()) return ['Drink'+(qty('flask')?' & refill':''),drink];
-  const tent=closest(state.camp.filter(o=>o.id==='tent'),4);
-  if(tent) return ['Rest until dawn',()=>sleepAt(tent)];
+  if(door)return ['Enter shelter',()=>enterShelter(door)];
   if(nearCamp('fire',2)&&!needsBuild(t))return ['Cook at campfire',()=>openPage('Craft')];
   return null;
 }
 function action(code) {
   active=true;
-  if(code==='KeyB')scout();
+  if(code==='KeyV')toggleBike();
+  else if(code==='KeyB')scout();
   else if(code==='KeyQ')scan();
   else if(code==='KeyF') {
     const o=localLoot();
@@ -2713,11 +3572,12 @@ function action(code) {
     else if(qty('water')){use('water');tell('Water · '+qty('water')+' left');}
     else tell('Find blue water sites on the map.');
   } else if(code==='KeyT') {
-    const tent=closest(state.camp.filter(o=>o.id==='tent'),5);
-    if(tent) sleepAt(tent); else tell('Rest near a shelter.');
+    const door=atDoor();
+    if(door)enterShelter(door);
+    else{headingHome=!headingHome;updateBearing();redraw();}
   } else {
     const a=interaction();
-    if(a) a[1](); else tell('Move closer to a marker or a sparkling resource.');
+    if(a)a[1]();else tell(nextStep().line);
   }
   updateHud(); save();
 }
@@ -2727,8 +3587,37 @@ document.addEventListener('click',e=>{
   if(!b) return;
   const d=b.dataset;
   if('touch' in d){release();useTouch(!touch);renderPage(true);}
+  else if('answer' in d){
+    const ch=+d.answer;
+    if(state.replies[ch]===-1){
+      state.replies[ch]=+d.choice;
+      save();
+      if(ch===2)melody(+d.choice?[1046,1046,1046,1397]:[1046,1397],.28);
+      else melody();
+      renderPage(view==='Journal');
+      if(view==='Chapter')$('page').scrollTop=$('page').scrollHeight;
+    }
+  }
+  else if('pull' in d)pullLine();
+  else if('bell' in d&&view==='Bells')ring(+d.bell);
+  else if('listen' in d&&view==='Bells')playSignal();
+  else if('reassure' in d&&view==='Call'){
+    state.replyToKit=+d.reassure;
+    if(state.replyToKit)melody([659,784,659]);else knock(1);
+    finishTask();
+  }
+  else if('scene' in d)playBeat();
   else if('mount' in d)startRide();
+  else if('sleep' in d&&view==='Bed')sleepAt(bed);
+  else if('evening' in d&&view==='Bed'){
+    state.time=floor(state.time/24)*24+20;
+    lighting();save();closePage();tell('Nightfall · Stay near camp or explore the dark');
+  }
   else if('practice' in d)startRide(true);
+  else if('demo' in d&&view==='Pause')tryRoute(d.demo);
+  else if('return' in d&&previewOriginal){
+    const original=previewOriginal;previewOriginal=null;beginRun(original);
+  }
   else if('retry' in d)restartLeg();
   else if('dismount' in d)leaveBike();
   else if(d.key&&!view&&!state.ride)action(d.key);
@@ -2738,8 +3627,8 @@ document.addEventListener('click',e=>{
   else if(d.use) use(d.use);
   else if(d.craft) craft(d.craft);
   else if('move' in d) puzzleMove(+d.move);
-  else if('track' in d){state.tracked=+d.track; state.pin=null; save(); closePage();}
-  else if('pin' in d){state.pin=+d.pin<0?null:+d.pin; save(); closePage();}
+  else if('track' in d){state.tracked=+d.track; state.pin=null;headingHome=false; save(); closePage();}
+  else if('pin' in d){headingHome=false;state.pin=+d.pin<0?null:+d.pin; save(); closePage();}
   else if('save' in d){ save(); b.textContent=storageOK?'Saved':'Storage unavailable'; }
   else if('reset' in d) openPage('Reset');
   else if('confirm' in d) beginRun(initial());
@@ -2765,12 +3654,9 @@ function move(dt){
   const x=thumb.x+Number(keys.has('KeyD'))-Number(keys.has('KeyA'));
   const z=thumb.z+Number(keys.has('KeyS'))-Number(keys.has('KeyW'));
   const yaw=camera.rotation.y;
-  if(state.stamina<=.1) tired=true;
-  if(state.stamina>=30) tired=false;
-  sprinting=!!(x||z)&&!tired&&(keys.has('ShiftLeft')||keys.has('ShiftRight')||Math.hypot(thumb.x,thumb.z)>.95);
-  restore('stamina',dt*(sprinting?(done(7)?-5:-8):5));
+  sprinting=!state.cycling&&!!(x||z)&&(keys.has('ShiftLeft')||keys.has('ShiftRight')||Math.hypot(thumb.x,thumb.z)>.95);
   const wading=inRiver(player.x,player.z)&&!ford(player.x,player.z);
-  const speed=(sprinting?3.65:1.85)*(wading&&!done(3)?.57:1);
+  const speed=(state.cycling?6.3:sprinting?(done(7)?4.09:3.65):2.05)*(wading&&!done(3)?.57:1);
   desired.set(x*cos(yaw)+z*sin(yaw),0,z*cos(yaw)-x*sin(yaw)).clampLength(0,1).multiplyScalar(speed);
   velocity.lerp(desired,1-Math.exp(-18*dt));
   if(velocity.lengthSq()<.0001){ velocity.set(0,0,0); return; }
@@ -2792,12 +3678,21 @@ function update(now){
   last=now;
   if(film){
     last=0;
-    if(reduceMotion||film.index===2||film.sequence===reunion||film.sequence===lastCall) drawShot(shotTime);
+    if(reduceMotion||film.index===2||film.sequence===riverRescue||film.sequence===reunion||film.sequence===lastCall) drawShot(shotTime);
     return;
   }
+  if(view==='Pull'){if(!document.hidden)drawPull(dt);return;}
+  if(view==='Bed'){drawCabin();return;}
   if(state.ride)drawRide(now,dt);
-  else if(!view) move(dt);
+  else if(!view&&!document.hidden){move(dt);animateAnimal(dt);nature(now);}
   if(dirty&&!state.ride) {
+    bars.visible=state.cycling;
+    if(bars.visible){
+      const size=min(1,camera.aspect);
+      bars.scale.setScalar(size);
+      bars.position.set(0,-.293-.036*size,-.621);
+      bars.rotation.y=-(desired.x*cos(camera.rotation.y)-desired.z*sin(camera.rotation.y))*.022;
+    }
     sky.position.copy(player);
     renderer.render(scene,camera);
     $('status').hidden=true;
@@ -2812,86 +3707,72 @@ function update(now){
   } else last=0;
 }
 function updateBearing(){
-  const goal=target(), b=$('bearing');
-  b.hidden=!goal||dist(goal)<3.45;
+  compass();
+  const goal=guidance?.point,b=$('bearing');
+  b.hidden=!goal||dist(goal)<1.2;
   if(goal&&!b.hidden) {
     const angle=wrap(angleTo(goal)+camera.rotation.y);
     const fov=2*Math.atan(Math.tan(camera.fov*PI/360)*camera.aspect);
     const dx=Math.tan(clamp(angle,-fov/2,fov/2))/Math.tan(fov/2);
-    b.style.left=clamp(50+dx*50,7,93)+'%';
-    b.style.top=clamp(43+camera.rotation.x*74,25,67)+'%';
-    b.lastElementChild.textContent=(angle< -fov/2?'‹  ':'')+Math.ceil(dist(goal))+' m'+(angle>fov/2?'  ›':'');
+    const margin=clamp(62/innerWidth*100,7,17);
+    b.style.left=clamp(50+dx*50,margin,100-margin)+'%';
+    b.style.top=clamp(39+camera.rotation.x*66,27,58)+'%';
+    const off=abs(angle)>fov/2;
+    const arrow=off?(angle<0?'‹':'›'):'';
+    if($('turn').textContent!==arrow)$('turn').textContent=arrow;
+    const hint=abs(angle)>2.48?'Turn around':off?(angle<0?'Left':'Right'):'';
+    b.lastElementChild.textContent=(hint?hint+' · ':'')+Math.ceil(dist(goal))+' m';
   }
-  const degrees=-camera.rotation.y*180/PI, start=Math.round(degrees/7.5);
-  for(let i=0;i<25;i++){
-    const tick=$('course').children[i], value=(start+i-12)*7.5;
-    tick.style.left='calc(50% + '+(value-degrees)*2.12+'px)';
-    const label=value%45===0?directions[((value/45)%8+8)%8]:'';
-    if(tick.textContent!==label) tick.textContent=label;
-  }
+  // The diamond already communicates heading, including off-screen turns.
 }
 function updateHud(){
-  parked.visible=state.step===3;
-  parkedAtCache.visible=state.step>3;
+  parked.visible=story[state.step]===bikeTask;
+  $('cycle').hidden=!hasBike();
+  if(hasBike())labelButton('cycle',state.cycling?'Walk':'Bike',state.cycling?'Use':'Ride');
   if(state.ride)return;
-  const hr=state.time%24;
-  const two=n=>String(floor(n)).padStart(2,'0');
-  const text='Day '+(1+floor(state.time/24))+'　'+two(hr)+':'+two(hr*60%60);
-  if($('clock').textContent!==text) $('clock').innerHTML=icon(daylight()>.5?'sun':'moon')+text;
-  const t=task(),side=state.tracked;
-  $('chapter').textContent=state.pin!=null?'Map pin':side>=0?'Sidequest　·　'+(state.side[side]+1)+' / '+sideQuests[side].steps.length:
-    t?'Chapter 0'+(t.ch+1)+'　·　'+(t.i+1)+' / '+t.total:'Rescued';
-  $('title').textContent=state.pin!=null?target().name:side>=0?sideQuests[side].title:t?mainTitles[t.ch]:'Homeward bound';
-  $('goal').textContent=state.pin!=null?'Reach your pin to resume tracking.':t?t.action+(state.step>0||side>=0?' · '+destination().name:''):'Explore or check the journal for sidequests.';
-  if(state.pin==null && onBikeMission())$('goal').textContent='Find the red bike at Flight 612';
-  if(state.pin==null && signal()){
-    const n=state.readings.length;
-    $('goal').textContent='Locate the '+signal().name+' · '+(n>=3?'Signal locked':'Q scan '+n+'/3 · M map');
-  }
-  const main=side<0&&state.pin==null;
-  $('reason').textContent=main?storyGuide(t):'';
-  $('trailHelp').textContent=main&&needsBuild(t)?'B  Find supplies   ·   F  Gather   ·   C  Craft':main?'J  Story so far':'J  Return to story';
-  if(main&&needsBuild(t)&&!built(t)){
-    const cost=recipes[needsBuild(t)][0];
-    $('reason').textContent=Object.entries(cost).map(([id,n])=>names[id]+' '+min(n,qty(id))+'/'+n).join(' · ');
-  }
+  guidance=nextStep();
+  $('chapter').textContent=guidance.why;
+  $('goal').textContent=guidance.line;
+  for(const id of ['interact','find','quick'])$(id).classList.toggle('suggested',guidance.buttonId===id);
   for(const id of stats){
     const n=Math.ceil(state[id]);
-    $(id).style.setProperty('--value',n+'%'); $(id).title=id+' '+n;
+    $(id).classList.toggle('steady',n>=50); $(id).style.setProperty('--value',n+'%'); $(id).title=id+' '+n;
     $(id).setAttribute('aria-label',id+' '+n+' percent');
   }
   let line='';
   const act=interaction(), loot=localLoot();
   if(act) line='<kbd>E</kbd> '+act[0];
-  if(loot&&performance.now()<scoutUntil&&!act?.[0].startsWith('Gather')) line+='　<kbd>F</kbd> '+names[loot.id];
-  if(waterNearby()&&act&&!act[0].startsWith('Drink')) line+='　<kbd>R</kbd> Drink';
+  const directed=!!guidance.buttonId;
+  if(directed||(!scouting()&&guidance.supply&&act?.[0].startsWith('Gather')))line='';
+  if(!directed&&loot&&scouting()&&!act?.[0].startsWith('Gather'))line+='　<kbd>F</kbd> '+names[loot.id];
+  if(!directed&&waterNearby()&&act&&!act[0].startsWith('Drink')) line+='　<kbd>R</kbd> Drink';
   $('scout').textContent=supplyBearing();
   if(!line && state.thirst<22) line='Thirst low　<kbd>R</kbd> Drink';
   if(!line && state.hunger<22) line='Hunger low　<kbd>I</kbd> Eat';
-  if(!line && daylight()<.3 && !qty('lantern') && !nearCamp('fire')&&!nearCamp('tent')) line='Cold night · Find shelter or craft a lantern';
+  if(!line&&nightTime()&&!nearCamp('fire')&&!atDoor()&&!headingHome&&!beast&&(!touch||guidance.buttonId!=='quick'))line=touch?'Bed leads to shelter':'T to find shelter';
+  if(headingHome&&!atDoor())line=touch?'Tap Bed to stop tracking':'Press T to stop tracking';
   if(touch){
-    const q=$('quick'), label=signal()?'Scan':waterNearby()?'Drink':nearCamp('tent',4)?'Rest':'Craft';
-    labelButton('quick',label);
-    const gather=loot&&(performance.now()<scoutUntil||act?.[0].startsWith('Gather'));
+    const choice=guidance.buttonId==='quick'?(guidance.recipe?'Craft':headingHome?'Bed':signal()?'Scan':'Drink'):'';
+    const q=$('quick'), label=choice||(atDoor()||headingHome?'Bed':signal()&&!state.readings.length?'Scan':nightTime()?'Bed':waterNearby()?'Drink':'Craft');
+    labelButton('quick',label,label==='Bed'?'Rest':label);
+    const gather=loot&&(guidance.buttonId==='find'||scouting()||act?.[0].startsWith('Gather'));
     $('find').dataset.key=gather?'KeyF':'KeyB';
     labelButton('find',gather?'Gather':'Find');
     if(label==='Craft'){q.dataset.open='Craft';delete q.dataset.key;}
-    else{delete q.dataset.open;q.dataset.key=label==='Scan'?'KeyQ':label==='Rest'?'KeyT':'KeyR';}
-    labelButton('interact',nearBike()?'Ride':'Use');
-    $('coach').hidden=state.seconds>25||!!$('scout').textContent;
-    $('trailHelp').textContent=needsBuild(t)?'Find supplies · Gather · Craft in your pack':state.seconds<70?'Drag farther on the left to run':'Open the journal for your story';
-    if(signal()&&state.pin==null)$('goal').textContent=$('goal').textContent.replace('Q scan','Scan').replace('M map','Map');
+    else{delete q.dataset.open;q.dataset.key=label==='Scan'?'KeyQ':label==='Bed'?'KeyT':'KeyR';}
+    labelButton('interact',act?.[0]==='Enter shelter'?'Rest':nearBike()&&act?.[0].startsWith('Ride')?'Ride':'Use');
+    $('coach').hidden=!!state.step||state.seconds>18||directed||!!$('scout').textContent;
     line=line.replaceAll(/<kbd>.*?<\/kbd> /g,'');
   }
   if($('prompt').innerHTML!==line) $('prompt').innerHTML=line;
-  $('hint').hidden=locked||state.seconds>70;
+  $('hint').hidden=locked||state.step>0||state.seconds>18||directed;
   updateBearing();
 }
 function lighting(){
   const level=daylight();
-  $('night').style.opacity=(1-level)*.88;
+  $('night').style.opacity=(1-level)*.78;
   $('night').style.background=nearCamp('fire')?'radial-gradient(#ffbe79aa,#101341 77%)':
-    qty('lantern')?'radial-gradient(#ffe5b066,#1b2455 75%)':'#233361';
+    qty('lantern')?'radial-gradient(#ffe5b066,#1b2455 75%)':'radial-gradient(#7886ad,#1a2352 82%)';
   if(level!==lastLight){
     lastLight=level;
     scene.fog.color.copy(paint(0x53669b)).lerp(scene.background,level);
@@ -2901,8 +3782,7 @@ function lighting(){
 }
 function tick(){
   if(view||document.hidden||state.ride) return;
-  if(active) survive(.25);
-  if(!sprinting && state.stamina<100 && !frame) restore('stamina',1.25);
+  if(active){survive(.25);if(!reduceMotion&&!frame)redraw();}
   const site=closest(atlas,8);
   if(site&&!state.visited.includes(site.id)){ state.visited.push(site.id);tell('Discovered  ·  '+site.name);save(); }
   if(state.pin!=null&&dist(target())<4) {state.pin=null; tell('Map pin reached');}
@@ -2940,6 +3820,7 @@ window.addEventListener('keydown',e=>{
     else if(!view&&/^Key[WASD]$|^Arrow/.test(e.code)){e.preventDefault();keys.add(e.code);redraw();}
     return;
   }
+  if(view==='Pull'&&['Space','KeyE'].includes(e.code)){e.preventDefault();pullLine();return;}
   const page=bindings[e.code];
   if(e.code==='Escape'){ if(view)closePage(); else if(!locked)openPage('Pause'); return; }
   if(page){ if(page===view)closePage(); else openPage(page); return; }
@@ -2948,7 +3829,7 @@ window.addEventListener('keydown',e=>{
     return;
   }
   if(/^Key[WASD]$|^Shift/.test(e.code)){active=true;keys.add(e.code);redraw();}
-  if(/^Key[BEFRTQ]$/.test(e.code)) action(e.code);
+  if(/^Key[BEFRTQV]$/.test(e.code)) action(e.code);
 });
 window.addEventListener('keyup',e=>{if(keys.delete(e.code)&&state.ride)redraw();});
 function suspendGame(){
